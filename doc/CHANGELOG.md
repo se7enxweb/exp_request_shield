@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.9
 
 - Added: `EXP-SETUP-POST`, shipped commented out. With `[SiteAccessSettings] CheckValidity=true` every address is the
   setup wizard, and from Exponential 6.0.15 on its pages (the "already installed" page, the confirm page and every
