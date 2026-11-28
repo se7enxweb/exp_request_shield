@@ -342,7 +342,11 @@ named after a file), and in `match /admin/**`: `EXP-ADMIN-SYS` (system URLs and 
 those calls.
 
 **The default main file** (`request-shield.rules`): `SITE-ADMIN-*` for the other admin siteaccesses (`/adminui`,
-`/editor`, `/admin2` to `/admin4l`, `/admintest_*`), `include @wordpress`, the `crawlers` lines, the two `feed` lines,
+`/editor`, `/admin2` to `/admin4l`, `/admintest_*`), among them `SITE-ADMIN-SPA` (`allow PUT PATCH DELETE` for the
+layout editor's API there) and `SITE-ADMIN-API-NOCHECK` (`challenge-exempt` for the admin's background calls, the
+layout editor's and ezjscore's, in every admin siteaccess: the check stays on the pages, the `EXP-ADMIN-API` budget on
+the calls), `replace [EXP-PACE]` and `replace [EXP-ADMIN-API]` (those calls counted apart from page views in every admin
+siteaccess, the editor's form routes included), `include @wordpress`, the `crawlers` lines, the two `feed` lines,
 the paths below `var/request-shield/`, `set stats off`, `SITE-DASH` (`restrict /rs/** to 127.0.0.1 ::1`) and
 `set api off`.
 

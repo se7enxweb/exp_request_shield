@@ -50,6 +50,35 @@ expect GET /adminui/user/megamenu/setup with pass                 answered
 expect GET /adminui/user/megamenu/setup header X-Requested-With:XMLHttpRequest   json-check by SITE-ADMIN-CHECK
 expect GET /adminui/user/megamenu/setup                       json-check by SITE-ADMIN-CHECK   # also without the fetch headers
 
+# The layout editor (Exponential Layouts) in these siteaccesses. The library's
+# EXP-ADMIN-SPA, EXP-PACE and EXP-ADMIN-API name /admin only, so in /adminui
+# discarding a draft (DELETE) answered 405 and the editor's calls counted as
+# page views. Its form routes (/explayouts_ui_api/app/<language>/blocks/...)
+# are background calls too, in every admin siteaccess.
+[SITE-ADMIN-SPA] allow PUT PATCH DELETE regex ^/(adminui|editor|admin2|admin3|admin4|admin4l|admintest_[a-z0-9_]+)/explayouts_ui_api/   # the layout editor's API: PUT, PATCH and DELETE, nowhere else
+expect DELETE /adminui/explayouts_ui_api/app/api/layouts/19/draft with pass   answered
+expect PATCH /editor/explayouts_ui_api/app/api/layouts/19 with pass   answered
+expect DELETE /adminui/content/view/full/2 with pass   405 by EXP-ADMIN-SPA   # anywhere else in the admin: still refused
+replace     [EXP-PACE] limit pages 300/min challenge-at 120 on-exceeded challenge at regex ^(?!(/[a-z0-9_]+)?/content/image/|/index_image\.php|/var/([^/]+/)?storage/images(-versioned)?/|/(admin|adminui|editor|admin2|admin3|admin4|admin4l|admintest_[a-z0-9_]+)/(explayouts_ui_api/app/|ezjscore/call(/|$)))
+replace     [EXP-ADMIN-API] limit adminapi 1800/min challenge-at 900 on-exceeded challenge at regex ^/(admin|adminui|editor|admin2|admin3|admin4|admin4l|admintest_[a-z0-9_]+)/(explayouts_ui_api/app/|ezjscore/call(/|$))
+expect GET /adminui/explayouts_ui_api/app/api/config with pass  times 400   answered   # an editor at work
+expect GET /admin/explayouts_ui_api/app/eng/blocks/44/form/edit/content with pass  times 200   answered
+expect GET /explayouts_ui_api/app/api/config  times 121   check by EXP-PACE   # a frontend's editor calls: still pages
+# The browser check stays on the editor's page (/explayouts_ui_api/app), not on
+# its background calls: they need the editor's session and its CSRF token
+# anyway, and a fetch cannot show the check. The pass is bound to the address,
+# so a browser that sent some calls over IPv4 and others over IPv6 (a host
+# with both) had every call over the other family refused with 429, and the
+# editor showed "Something went wrong!". Their budget (EXP-ADMIN-API) still
+# applies: past it, 429.
+[SITE-ADMIN-API-NOCHECK] challenge-exempt regex ^/(admin|adminui|editor|admin2|admin3|admin4|admin4l|admintest_[a-z0-9_]+)/(explayouts_ui_api/app/|ezjscore/call(/|$))   # the admin's background calls: no browser check, the budget only
+expect GET /adminui/explayouts_ui_api/app/eng/blocks/44/form/edit/content   answered   # without a pass (the other address family): answered
+expect POST /adminui/explayouts_ui_api/app/api/layouts/55/draft             answered
+expect DELETE /admin/explayouts_ui_api/app/api/layouts/18/draft             answered
+expect POST /adminui/ezjscore/call/ezjsc::time                             answered
+expect GET /adminui/explayouts_ui_api/app                                   check by SITE-ADMIN-CHECK   # the editor's page: the check as before
+expect GET /adminui/dashboard                                               check by SITE-ADMIN-CHECK
+
 # AN ADMIN ON A HOST OF ITS OWN (edit.example.org, siteaccess matching by host):
 # the rules above cover admins reached by path only. On such a site, make the
 # site's own file (settings/request-shield/request-shield.rules) like this --
