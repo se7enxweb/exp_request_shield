@@ -234,4 +234,37 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
         $this->assertFalse( expRequestShield::isOwnRequest( $server, $now ), 'no header' );
         $this->assertNull( expRequestShield::selfHeader( '/no/host' ), 'an address without a host is not signed' );
     }
+
+    public function testEachRequestOfAMultiSiteVelocityInstanceUsesItsOwnInstallation()
+    {
+        $tmp = sys_get_temp_dir() . '/rs-multisite-' . getmypid();
+        @mkdir( $tmp . '/share/extension/exp_request_shield', 0755, true );
+        @mkdir( $tmp . '/plain', 0755, true );
+        $this->assertSame( $tmp . '/share', expRequestShield::requestRootFor( '/first/site', array( 'DOCUMENT_ROOT' => $tmp . '/share/' ) ),
+            'the document root, where an installation with the extension lives' );
+        $this->assertSame( '/first/site', expRequestShield::requestRootFor( '/first/site/', array( 'DOCUMENT_ROOT' => $tmp . '/plain' ) ),
+            'a document root without the extension: the running copy\'s own installation' );
+        $this->assertSame( '/first/site', expRequestShield::requestRootFor( '/first/site', array() ), 'no document root' );
+        if ( !defined( 'EXP_REQUEST_SHIELD_ROOT' ) )
+        {
+            expRequestShield::forRequestRoot( $tmp . '/share/' );
+            $this->assertSame( $tmp . '/share', expRequestShield::rootDir() );
+            $this->assertSame( $tmp . '/share/settings/request-shield/request-shield.rules', expRequestShield::siteRuleFile() );
+            $this->assertSame( $tmp . '/share/var/request-shield/cache', expRequestShield::cacheDir() );
+            expRequestShield::forRequestRoot( null );
+            $this->assertSame( dirname( self::ext(), 2 ), expRequestShield::rootDir(), 'null: this copy\'s own installation again' );
+        }
+    }
+
+    public function testARequestIsToldApartFromTheNextAndTheWarmUpIsNoRequest()
+    {
+        $a = array( 'REQUEST_TIME_FLOAT' => '1764676800.1234', 'REMOTE_ADDR' => '198.51.100.7', 'REMOTE_PORT' => '50000',
+                    'REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'share.example.org', 'REQUEST_URI' => '/forums' );
+        $b = array_merge( $a, array( 'REQUEST_TIME_FLOAT' => '1764676800.2345' ) );
+        $this->assertNotNull( expRequestShield::requestKey( $a ) );
+        $this->assertSame( expRequestShield::requestKey( $a ), expRequestShield::requestKey( $a ) );
+        $this->assertNotSame( expRequestShield::requestKey( $a ), expRequestShield::requestKey( $b ), 'the next request on the same connection' );
+        $this->assertNull( expRequestShield::requestKey( array( 'REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'localhost' ) ),
+            'the warm-up sets a method and a host, but no URI and no address' );
+    }
 }

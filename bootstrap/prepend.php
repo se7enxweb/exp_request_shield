@@ -16,4 +16,13 @@
 if ( !class_exists( 'expRequestShield', false ) )
     require __DIR__ . '/../classes/exprequestshield.php';
 
-expRequestShield::protect();
+// A Velocity instance may serve several installations, and EXP_REQUEST_PREPEND_FILE names the copy of the first one
+// that defined it: the installation this request is for is the one at the request's document root. A worker that
+// loaded an older copy of the class (without these methods) decides as before.
+if ( class_exists( 'Q_WebServer', false ) && method_exists( 'expRequestShield', 'protectOnce' ) )
+{
+    expRequestShield::forRequestRoot( expRequestShield::requestRootFor( dirname( __DIR__, 3 ) ) );
+    expRequestShield::protectOnce( !empty( $expRequestShieldFromHook ) );
+}
+else
+    expRequestShield::protect();

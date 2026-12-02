@@ -6,8 +6,14 @@ worker, at the warm-up, so the hook cannot filter there. Instead it defines
 `bootstrap/prepend.php` at the start of every request.
 
 - **Needs** an `index.php` that runs `EXP_REQUEST_PREPEND_FILE` (Exponential's
-  6.0.15 line). An older `index.php` simply never runs it: Velocity is then not
-  filtered, PHP-FPM still is.
+  6.0.15 line), or a Velocity that forks one fresh worker per request (how it
+  runs older installations): `config.php` then runs with every request and the
+  hook decides it there (from 0.0.1.11). A request both reach is decided once.
+- **Several installations on one instance**: each request is decided with the
+  rules, the store and the log of the installation at its document root (from
+  0.0.1.11; before, all of them used the first installation's, or none). Every
+  installation the instance serves needs 0.0.1.11 or later: a worker takes the
+  extension's class from whichever installation it loads first.
 - **After adding or removing the hook**, restart Velocity
   (`./console exp:velocity restart`).
 - **Rule changes** need no restart: every worker reads a changed rule file within

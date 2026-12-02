@@ -29,7 +29,7 @@
 class expRequestShield
 {
     /** The extension's version, as in ezinfo.php and extension.xml. */
-    const VERSION = '0.0.1.9';
+    const VERSION = '0.0.1.11';
 
     /**
      * The library files, in the order they must be loaded: the core first, the API before the firewall pages. They
@@ -48,12 +48,92 @@ class expRequestShield
         return dirname( __DIR__ );
     }
 
+    /**
+     * The installation the current request is for, on a Velocity instance that serves several installations
+     * (set per request by bootstrap/prepend.php; null: the installation of this copy of the class).
+     *
+     * @var string|null
+     */
+    private static $requestRoot = null;
+
+    /** The request the hook already decided (see protect()), so the prepend file does not decide it twice. */
+    private static $decidedRequest = null;
+
     /** The installation's root directory. */
     public static function rootDir()
     {
         if ( defined( 'EXP_REQUEST_SHIELD_ROOT' ) )
             return rtrim( (string)constant( 'EXP_REQUEST_SHIELD_ROOT' ), '/' );
+        if ( self::$requestRoot !== null )
+            return self::$requestRoot;
         return dirname( self::extensionDir(), 2 );
+    }
+
+    /**
+     * Names the installation the current request is for (null: this copy's own).
+     *
+     * One Velocity instance may serve several installations, and a worker keeps the first copy of this class it
+     * loaded: without this, every installation of the instance was decided with the rules, the store and the log of
+     * that first one (or, when its index.php has no prepend line, not at all).
+     *
+     * @param string|null $root
+     * @return void
+     */
+    public static function forRequestRoot( $root )
+    {
+        $root = $root === null ? '' : rtrim( (string)$root, '/' );
+        self::$requestRoot = $root === '' ? null : $root;
+    }
+
+    /**
+     * The installation a request is for: the request's document root when an installation with this extension
+     * lives there (Velocity sets it per site, PHP-FPM per virtual host), else $fallback.
+     *
+     * @param string $fallback the root of the copy that is running (dirname( __DIR__, 3 ) of bootstrap/)
+     * @param array|null $server $_SERVER
+     * @return string
+     */
+    public static function requestRootFor( $fallback, $server = null )
+    {
+        $server = $server === null ? $_SERVER : $server;
+        $doc = isset( $server['DOCUMENT_ROOT'] ) ? rtrim( (string)$server['DOCUMENT_ROOT'], '/' ) : '';
+        if ( $doc !== '' && is_dir( $doc . '/extension/exp_request_shield' ) )
+            return $doc;
+        return rtrim( (string)$fallback, '/' );
+    }
+
+    /**
+     * What tells one request from the next in a Velocity worker: null when nothing does (the warm-up has no address
+     * or URI), so a request is never taken for one already decided.
+     *
+     * @param array|null $server $_SERVER
+     * @return string|null
+     */
+    public static function requestKey( $server = null )
+    {
+        $server = $server === null ? $_SERVER : $server;
+        if ( !isset( $server['REQUEST_URI'], $server['REMOTE_ADDR'] ) )
+            return null;
+        $parts = array();
+        foreach ( array( 'REQUEST_TIME_FLOAT', 'REMOTE_ADDR', 'REMOTE_PORT', 'REQUEST_METHOD', 'HTTP_HOST', 'REQUEST_URI' ) as $k )
+            $parts[] = isset( $server[$k] ) ? (string)$server[$k] : '';
+        return implode( '|', $parts );
+    }
+
+    /**
+     * Decides the current request once: the hook (config.php, run per request by a worker forked for it) and the
+     * prepend file (index.php) may both get here for the same request.
+     *
+     * @param bool $fromHook true from the hook, which marks the request as decided
+     * @return void
+     */
+    public static function protectOnce( $fromHook )
+    {
+        $key = self::requestKey();
+        if ( $key !== null && $key === self::$decidedRequest )
+            return;
+        self::$decidedRequest = $fromHook ? $key : null;
+        self::protect();
     }
 
     /** The directory the shield writes to: compiled settings (cache/), and by the shipped rules the store and the log. */
