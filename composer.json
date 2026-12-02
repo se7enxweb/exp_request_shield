@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/exp_request_shield",
     "description": "request-shield for Exponential: a mini web application firewall that decides every request before the kernel starts, with Setup > Request shield in the admin (dashboard with a chart, log, rules).",
-    "type": "ezpublish-legacy-extension",
+    "type": "exponential-extension",
     "keywords": [
         "Exponential",
         "extension",
@@ -32,12 +32,13 @@
     },
     "require": {
         "php": ">=7.4",
-        "se7enxweb/exponential-legacy-installer": "*"
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
     },
     "suggest": {
         "ext-apcu": "Counters in shared memory (the file store is used without it)"
     },
     "extra": {
+        "exponential-extension-name": "exp_request_shield",
         "ezpublish-legacy-extension-name": "exp_request_shield"
     }
 }
