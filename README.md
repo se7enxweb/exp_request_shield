@@ -178,3 +178,5 @@ The extension is licensed under the GNU General Public License v2.0 or any later
 version ([LICENSE](LICENSE)). The bundled request-shield library in
 `lib/requestshield/` and the three Exponential rule files copied from it stay
 under their own MIT License. See [LICENSE.md](LICENSE.md).
+
+**Official status:** Officially Supported for Exponential 6.

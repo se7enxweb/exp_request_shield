@@ -38,6 +38,7 @@
         "ext-apcu": "Counters in shared memory (the file store is used without it)"
     },
     "extra": {
+        "exponential": { "status": "supported" },
         "exponential-extension-name": "exp_request_shield",
         "ezpublish-legacy-extension-name": "exp_request_shield"
     }
