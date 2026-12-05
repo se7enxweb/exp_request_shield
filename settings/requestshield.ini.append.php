@@ -20,4 +20,9 @@ LogPageSize=50
 # Show the text of the rule files on the rules page (enabled|disabled).
 ShowRuleText=enabled
 
+[ApiSettings]
+# The feature set shield of the API contract (doc/api.md). The client address of a log entry is answered shortened to
+# its network (IPv4 /24, IPv6 /48); enabled answers it whole, as the log page shows it (enabled|disabled).
+FullClientAddress=disabled
+
 */ ?>

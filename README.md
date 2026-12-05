@@ -158,6 +158,7 @@ changed ([doc/cookbook.md](doc/cookbook.md#after-an-update-of-the-extension)).
 | [doc/cookbook.md](doc/cookbook.md) | Recipes to copy, each with its examples: search, downloads and PDFs, login, forms, REST API, admin, webhooks, monitoring, own scripts, images, Cloudflare, nginx, LiteSpeed, several servers, shared hosting, monitor rollout, bans, deny lists, texts and error pages, the log, testing |
 | [doc/troubleshooting.md](doc/troubleshooting.md) | Symptoms, causes and fixes: 429 for real visitors, 405, preloaders, proxies, shared hosting |
 | [doc/admin.md](doc/admin.md) | Setup > Request shield: the dashboard, the log, the rules; the policy; the designs |
+| [doc/api.md](doc/api.md) | The feature set shield of the Exponential API contract: status and log over REST and GraphQL ([German](doc/api.ger-DE.md)) |
 | [doc/how-it-works.md](doc/how-it-works.md) | The request path under PHP-FPM and under Velocity, own requests, failing open, the files on disk |
 | [doc/velocity.md](doc/velocity.md) | Exponential Velocity specifics |
 | [doc/dashboard.md](doc/dashboard.md) | The library's own pages under `/rs` and how to open them safely |
