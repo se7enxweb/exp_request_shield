@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.13
 
 - Added: The feature set `shield` of the Exponential API contract ([doc/api.md](api.md), German
   [doc/api.ger-DE.md](api.ger-DE.md)): `shield.status` and `shield.events` (the log of the last hours summed up, and
@@ -8,6 +8,12 @@
   catalogue. No file system path, no user agent; client addresses shortened to their network unless
   `[ApiSettings] FullClientAddress=enabled`. Off until a siteaccess sets `[ApiOperationSettings] EnabledSetList[]=shield`.
   Test: `tests/unit/ApiOperationsTest.php`.
+- Fixed: `expRequestShield::VERSION` read 0.0.1.11 in 0.0.1.12; it is the release's version again.
+
+## 0.0.1.12
+
+- Updated: The official status Supported is stated in ezinfo.php, extension.xml and composer.json
+  (`extra.exponential.status`).
 
 ## 0.0.1.11
 
