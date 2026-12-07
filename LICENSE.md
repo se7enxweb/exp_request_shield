@@ -56,4 +56,4 @@ Their license, [lib/requestshield/LICENSE](lib/requestshield/LICENSE):
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
-Project: https://github.com/cjw-network/request-shield
+Project: https://github.com/se7enxweb/request-shield

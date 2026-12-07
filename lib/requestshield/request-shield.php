@@ -4,7 +4,7 @@
  * One file, built by build/single-file.php (build: v0.4.0) from the repository's sources; do not edit.
  *
  * @copyright Copyright (C) 2026 JAC Systeme GmbH, CJW Network
- * @license MIT, see https://github.com/cjw-network/request-shield/blob/main/LICENSE
+ * @license MIT, see https://github.com/se7enxweb/request-shield/blob/main/LICENSE
  *
  * Install (PHP 8.0 or newer, nothing else):
  *
@@ -23,7 +23,7 @@
  *
  * Run directly, this file is the command line: php request-shield.php
  * (check, show, test, trace, crawlers, feeds, lists, version …).
- * Documentation: https://github.com/cjw-network/request-shield
+ * Documentation: https://github.com/se7enxweb/request-shield
  */
 
 declare(strict_types=1);
@@ -3390,7 +3390,7 @@ final class Config
             'dashboardPath' => '/rs',
             // Where the pages' "?" links point: the docs' folder (Help::DOCS, the
             // repository's); a copy of your own, or 'off' for no links.
-            'docsUrl' => 'https://github.com/cjw-network/request-shield/blob/main/docs',
+            'docsUrl' => 'https://github.com/se7enxweb/request-shield/blob/main/docs',
             // The site's own error pages (proposal 0030): status or '4xx' => language ('' for
             // all) => HTML; a rule file's "set error-page 404 errors/404.html" reads them.
             'errorPages' => [],
@@ -4843,7 +4843,7 @@ final class Help
         . '.rs-about{color:var(--m,#5b6470);margin:2px 0 12px}';
 
     /** The docs when the rules say nothing: the repository's, as published. */
-    public const DOCS = 'https://github.com/cjw-network/request-shield/blob/main/docs';
+    public const DOCS = 'https://github.com/se7enxweb/request-shield/blob/main/docs';
 
     /** The address of a feature's page, at an anchor; null for an unknown id or with the links off (""). */
     public static function url(string $id, string $anchor = '', string $docs = self::DOCS): ?string
@@ -7253,7 +7253,7 @@ if (true) {
  */
 final class SelfUpdate
 {
-    public const RELEASES = 'https://github.com/cjw-network/request-shield/releases';
+    public const RELEASES = 'https://github.com/se7enxweb/request-shield/releases';
 
     /** The add-on editions that are updated with the file when they lie beside it. */
     public const EDITIONS = ['request-shield-stats.php', 'request-shield-api.php', 'request-shield-cache.php', 'request-shield-waf.php'];

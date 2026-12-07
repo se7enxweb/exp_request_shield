@@ -1,7 +1,7 @@
 # The bundled library
 
 `lib/requestshield/` holds request-shield by JAC Systeme GmbH (CJW Network),
-https://github.com/cjw-network/request-shield, MIT License
+https://github.com/se7enxweb/request-shield, MIT License
 (`lib/requestshield/LICENSE`).
 
 | File | Edition | Contents |

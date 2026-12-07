@@ -4,7 +4,7 @@
  * One file, built by build/single-file.php (build: v0.4.0) from the repository's sources; do not edit.
  *
  * @copyright Copyright (C) 2026 JAC Systeme GmbH, CJW Network
- * @license MIT, see https://github.com/cjw-network/request-shield/blob/main/LICENSE
+ * @license MIT, see https://github.com/se7enxweb/request-shield/blob/main/LICENSE
  *
  * Load it after request-shield.php; the API is on below <dashboard-path>/api/v1, guarded like the dashboard (set api off, set api-write on).
  */

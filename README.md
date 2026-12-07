@@ -5,7 +5,7 @@ kernel starts**: it turns away scanners, floods and stray form posts, keeps page
 caches clean and makes bots pay with a browser check, for a few microseconds per
 request and on any hosting, shared hosting included.
 
-The filter is [request-shield](https://github.com/cjw-network/request-shield)
+The filter is [request-shield](https://github.com/se7enxweb/request-shield)
 by JAC Systeme GmbH (CJW Network). This extension packages it for Exponential:
 
 - **The library, bundled.** `lib/requestshield/` holds request-shield v0.4.0 as
@@ -171,7 +171,7 @@ help for Setup > Request shield, are part of the Exponential documentation in
 English and German:
 [Request shield: start here](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/help/request-shield/README.md).
 The library's own documentation (every rule, every setting, the use case for
-Exponential): https://github.com/cjw-network/request-shield/tree/main/docs
+Exponential): https://github.com/se7enxweb/request-shield/tree/main/docs
 
 ## License
 

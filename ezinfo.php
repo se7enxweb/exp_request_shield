@@ -21,7 +21,7 @@ class exp_request_shieldInfo
                 'Version' => '0.4.0',
                 'Copyright' => 'Copyright (C) 2026 JAC Systeme GmbH (CJW Network)',
                 'License' => 'MIT License',
-                'For more information' => '<a href="https://github.com/cjw-network/request-shield">https://github.com/cjw-network/request-shield</a>' ),
+                'For more information' => '<a href="https://github.com/se7enxweb/request-shield">https://github.com/se7enxweb/request-shield</a>' ),
         );
     }
 }

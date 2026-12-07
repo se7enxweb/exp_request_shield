@@ -29,4 +29,4 @@ Do not use `self-update` on the bundled files: update the extension instead
 (`.request-shield/` beside it); the web requests use `var/request-shield/cache/`.
 The directory next to the extension's own rule files is in `.gitignore`.
 
-The library's reference: https://github.com/cjw-network/request-shield/blob/main/docs/reference/cli.md
+The library's reference: https://github.com/se7enxweb/request-shield/blob/main/docs/reference/cli.md

@@ -290,7 +290,7 @@ so.
 | `stats-hours`, `stats-days`, `stats-months`, `stats-flush`, `stats-hosts`, `stats-depth`, `stats-slow`, `stats-path`, `crawler-log*` | | | details of the statistics |
 
 The library's own reference has each with a longer explanation:
-[settings](https://github.com/cjw-network/request-shield/blob/main/docs/reference/settings.md).
+[settings](https://github.com/se7enxweb/request-shield/blob/main/docs/reference/settings.md).
 
 ## The shipped Exponential rules
 
@@ -431,6 +431,6 @@ checks after an upgrade, static publishing) carry a signature and pass the shiel
 - [Request shield: the rules](admin.md#rules-requestshieldrules): the rules page of the administration
 - [Setting up the request shield](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/guides/request-shield.md)
 - [The request shield](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/features/6.0/request-shield.md) (feature reference)
-- The library's reference: [rule files](https://github.com/cjw-network/request-shield/blob/main/docs/reference/rule-files.md),
-  [settings](https://github.com/cjw-network/request-shield/blob/main/docs/reference/settings.md),
-  [command line](https://github.com/cjw-network/request-shield/blob/main/docs/reference/cli.md)
+- The library's reference: [rule files](https://github.com/se7enxweb/request-shield/blob/main/docs/reference/rule-files.md),
+  [settings](https://github.com/se7enxweb/request-shield/blob/main/docs/reference/settings.md),
+  [command line](https://github.com/se7enxweb/request-shield/blob/main/docs/reference/cli.md)

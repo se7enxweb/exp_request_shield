@@ -186,7 +186,7 @@ expect POST /news/2026/fit-and-healthy                                      405 
 
 A form that a visitor sends without a pass gets the check page and is sent again by itself afterwards; nothing typed
 is lost. A form with file uploads needs the check inside the form instead (`set widget-path`, see the library's
-[browser check in the form](https://github.com/cjw-network/request-shield/blob/main/docs/features/RSF03-03-browser-check-in-the-form.md)).
+[browser check in the form](https://github.com/se7enxweb/request-shield/blob/main/docs/features/RSF03-03-browser-check-in-the-form.md)).
 
 ## The REST API
 
@@ -597,5 +597,5 @@ changed, for example the image budget in 0.0.1.4 and the layout editor's methods
 - [Request shield: troubleshooting](troubleshooting.md)
 - [Request shield: monitor and enforce](configuration.md#modes)
 - [Setting up the request shield](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/guides/request-shield.md)
-- The library's [Exponential use case](https://github.com/cjw-network/request-shield/blob/main/docs/use-cases/exponential.md),
+- The library's [Exponential use case](https://github.com/se7enxweb/request-shield/blob/main/docs/use-cases/exponential.md),
   with the reason for every shipped rule

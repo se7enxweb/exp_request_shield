@@ -32,7 +32,7 @@ updates of the extension replace the extension's own files.
 
 The three `exponential*.rules` files are copied unchanged from the library's
 `examples/exponential/`; why each rule exists is explained in the library's
-[Exponential use case](https://github.com/cjw-network/request-shield/blob/main/docs/use-cases/exponential.md).
+[Exponential use case](https://github.com/se7enxweb/request-shield/blob/main/docs/use-cases/exponential.md).
 
 ## A site's main file
 
