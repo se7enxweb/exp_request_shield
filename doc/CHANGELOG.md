@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.1.14
+
+- Updated: The documentation and release links in the shipped PHP, the rules file and the docs point to the public
+  [se7enxweb/request-shield](https://github.com/se7enxweb/request-shield) repository. Attribution and the MIT license
+  notice of the bundled library are unchanged.
+
 ## 0.0.1.13
 
 - Added: The feature set `shield` of the Exponential API contract ([doc/api.md](api.md), German
