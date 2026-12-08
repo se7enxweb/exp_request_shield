@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.1.15
+
+- Updated: The sitemap's and tag cloud's own paging links are open again: the new rule `EXP-SYSVIEW-PAGES` lifts
+  `EXP-SYSVIEW` for `/content/view/sitemap/<node>` and `/content/view/tagcloud/<node>` followed by `(name)/value`
+  view parameters only (`/(offset)/12`, also percent-encoded), behind any siteaccess. Until now `EXP-SYSVIEW-OK`
+  opened one segment after the view only, so the paging answered 404. Every other `content/view` mode stays blocked,
+  with or without view parameters. Rule set version 2026-12-08.1.
+
 ## 0.0.1.14
 
 - Updated: The documentation and release links in the shipped PHP, the rules file and the docs point to the public
