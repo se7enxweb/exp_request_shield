@@ -18,7 +18,7 @@
 # "monitor" in front.
 
 ids EXP
-version 2026-11-16.1
+version 2026-12-08.1
 
 # --------------------------------------------------------------------------
 # 0. The site
@@ -50,6 +50,18 @@ expect GET /news/2026/fit-and-healthy              answered   # a page by its al
 [EXP-SYSVIEW-OK] unblock [EXP-SYSVIEW] at **/content/view/sitemap/* **/content/view/tagcloud/*   # the sitemap and tag cloud the page header links to
 expect GET /content/view/sitemap/2                 answered
 expect GET /content/view/tagcloud/2                answered
+# their paging (2026-12-08): the sitemap and tag cloud followed by view parameters only, (name)/value pairs as the
+# kernel writes them (/(offset)/12, also percent-encoded), behind any siteaccess; every other view mode stays blocked
+[EXP-SYSVIEW-PAGES] unblock [EXP-SYSVIEW] at regex (?i)^(?:/.*)?/content/view/(?:sitemap|tagcloud)/[0-9]+(?:/(?:\(|%28)[a-z0-9_]+(?:\)|%29)/[^/]+)+/?$   # the sitemap's and tag cloud's own paging links
+expect GET /content/view/sitemap/89/(offset)/12        answered
+expect GET /content/view/sitemap/89/%28offset%29/12    answered
+expect GET /react/content/view/sitemap/89/(offset)/12  answered
+expect GET /ger/content/view/tagcloud/2/(offset)/40    answered
+expect GET /content/view/tagcloud/2/(offset)/40        answered
+expect GET /content/view/full/2/(offset)/1             404 by EXP-SYSVIEW   # other view modes stay blocked, view parameters or not
+expect GET /ger/content/view/full/2/(offset)/1         404 by EXP-SYSVIEW
+expect GET /react/content/view/full/2                  404 by EXP-SYSVIEW
+expect GET /content/view/sitemap/89/x/y                404 by EXP-SYSVIEW   # only (name)/value pairs after the node
 
 # Modules only the admin uses. In the frontend they answer with a login form or
 # "access denied" -- better not at all: 404, and a scanner's signal.

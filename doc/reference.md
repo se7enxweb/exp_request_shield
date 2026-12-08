@@ -305,6 +305,7 @@ never edit the copies, so they can be refreshed.
 | (settings) | `include @tracking @attacks @devtools`, `set pass-ttl 2h`, `set home /` | marketing parameters known, attack patterns refused, build files and debug pages refused |
 | `EXP-SYSVIEW` | `block regex (?i)/content/view(/\|$)` | `/content/view/...`, pages by node number, 404 in the frontend |
 | `EXP-SYSVIEW-OK` | `unblock [EXP-SYSVIEW] at **/content/view/sitemap/* **/content/view/tagcloud/*` | the sitemap and the tag cloud stay open |
+| `EXP-SYSVIEW-PAGES` | `unblock [EXP-SYSVIEW] at regex` the sitemap and tag cloud followed by `(name)/value` view parameters only, behind any siteaccess | their own paging links (`/content/view/sitemap/89/(offset)/12`) stay open; every other view mode stays blocked |
 | `EXP-MODULES` | `block regex (?i)^(/(ger\|eng))?/(setup\|class\|section\|role\|...\|pdf)(/\|$)` | admin modules, 404 in the frontend; **name your URI siteaccesses** instead of `ger\|eng` |
 | `EXP-INTERNAL` | `block regex ^/(settings\|kernel\|lib\|bin\|autoload\|cronjobs\|update\|tests\|doc\|var/[^/]+/(cache\|log))(/\|$)` | the installation's own folders |
 | `EXP-INI` | `block *.ini *.ini.append *.ini.append.php *.tpl` | settings and template sources, anywhere |
