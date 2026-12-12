@@ -353,4 +353,49 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
         $this->assertNull( expRequestShield::requestKey( array( 'REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'localhost' ) ),
             'the warm-up sets a method and a host, but no URI and no address' );
     }
+
+    /**
+     * A request the browser makes ahead of a click (speculation rules: Sec-Purpose: prefetch) is told apart, only
+     * for GET and HEAD.
+     */
+    public function testARequestMadeAheadOfAClickIsToldApart()
+    {
+        $this->assertTrue( expRequestShield::loadLibrary() );
+        $request = function ( array $headers, $method = 'GET' )
+        {
+            return \CjwNetwork\RequestShield\Request::fromServer( $headers + array( 'REQUEST_METHOD' => $method, 'REMOTE_ADDR' => '198.51.100.7',
+                'HTTP_HOST' => 'www.example.org', 'REQUEST_URI' => '/news' ) );
+        };
+        $shield = '\\CjwNetwork\\RequestShield\\Shield';
+        foreach ( array( 'prefetch', 'prefetch;prerender', 'Prefetch' ) as $value )
+            $this->assertTrue( $shield::isSpeculative( $request( array( 'HTTP_SEC_PURPOSE' => $value ) ) ), $value );
+        $this->assertTrue( $shield::isSpeculative( $request( array( 'HTTP_PURPOSE' => 'prefetch' ) ) ) );
+        $this->assertTrue( $shield::isSpeculative( $request( array( 'HTTP_X_MOZ' => 'prefetch' ) ) ) );
+        $this->assertTrue( $shield::isSpeculative( $request( array( 'HTTP_SEC_PURPOSE' => 'prefetch' ), 'HEAD' ) ) );
+        $this->assertFalse( $shield::isSpeculative( $request( array() ) ) );
+        $this->assertFalse( $shield::isSpeculative( $request( array( 'HTTP_SEC_PURPOSE' => 'prefetcher' ) ) ) );
+        $this->assertFalse( $shield::isSpeculative( $request( array( 'HTTP_SEC_PURPOSE' => 'prefetch' ), 'POST' ) ), 'never a form' );
+    }
+
+    /**
+     * Both builds decline such a request instead of the browser check or a 429 (a short 503, after the budgets and
+     * the ban signals, never in monitor mode), and the statistics do not count it as a page view.
+     */
+    public function testBothBuildsDeclineRequestsMadeAheadOfAClickAndDoNotCountThem()
+    {
+        foreach ( array( '', '/php74' ) as $build )
+        {
+            $code = file_get_contents( self::ext() . '/lib/requestshield' . $build . '/request-shield.php' );
+            $at = strpos( $code, "&& self::isSpeculative(\$request)) {" );
+            $this->assertNotFalse( $at, "the decline in build '$build'" );
+            $this->assertLessThan( $at, strpos( $code, '$shield->signals($decision, $request, $now);' ), 'after the ban signals' );
+            $branch = substr( $code, $at, 900 );
+            $this->assertStringContainsString( 'http_response_code(503);', $branch );
+            $this->assertStringContainsString( 'exit;', $branch );
+            $this->assertStringContainsString( "\$s->mode !== 'monitor' && (\$decision->action === Decision::CHALLENGE || \$decision->action === Decision::THROTTLE)",
+                substr( $code, $at - 200, 400 ), 'only a check or a pause, never a refusal, never in monitor mode' );
+            $stats = file_get_contents( self::ext() . '/lib/requestshield' . $build . '/request-shield-stats.php' );
+            $this->assertStringContainsString( '&& !Shield::isSpeculative($request)) {', $stats, "page views in build '$build'" );
+        }
+    }
 }

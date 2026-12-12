@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Updated: A request the browser makes ahead of a click (speculation rules or `<link rel=prefetch>`, header
+  `Sec-Purpose: prefetch`) that a budget would send to the browser check or slow down is declined with a short 503
+  (`Cache-Control: no-store`, `Retry-After`) instead of the check page or a 429. Nobody would see the check, and the
+  browser drops a declined prefetch; the click itself then meets the shield as always. The request still counts in
+  the budgets and in the ban signals, so the header is no way around them; a refusal (403, a ban) stays one, and
+  monitor mode is unchanged. The statistics no longer count such a request as a page view. `Shield::isSpeculative()`
+  tells it apart (GET and HEAD only). Both builds of the bundled library carry the change (see `doc/library.md`);
+  tested in `RequestShieldTest`. For the kernel's hover preloading (`site.ini [SpeculationSettings]`).
 - Added: `rules/exponential-basic.rules`, the frontend forms of Exponential Basic 2.4.x. Basic's modules post to their
   own paths (`/user/login/login/`, `/user/userwithaddress/edit/...`, `/forum/messageedit/...`, `/trade/cart/`,
   `/calendar/appointmentedit/...`, `/poll/...` ...), which `EXP-POST` does not know, so every Basic form answered 405

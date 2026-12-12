@@ -4333,7 +4333,9 @@ final class StatsPlugin implements Plugin, RuleCounts
                 $keys[] = $this->formOut . ($status < 400 ? 'saved' : 'error');
             }
             // A page view: GET, 200, HTML -- counted by who came.
-            if (in_array('pages', $parts, true) && $status === 200 && $request->method === 'GET' && self::isHtml($headers)) {
+            // Not one the browser loaded ahead of a click (Sec-Purpose: prefetch): nobody has seen it yet.
+            if (in_array('pages', $parts, true) && $status === 200 && $request->method === 'GET' && self::isHtml($headers)
+                && !Shield::isSpeculative($request)) {
                 $viewed = $this->who . '|' . self::word($request->path);
                 $keys[] = 'pg:' . $viewed;
                 // Its first folders too (stats-depth, 2: /news/, /news/2026/): how many views a subtree got, exactly.

@@ -20544,6 +20544,28 @@ final class Shield
         if (!$decision->passes() && ($s->bans !== [] || ($s->monitor !== null && $s->monitor->bans !== []))) {
             $shield->signals($decision, $request, $now);         // what may lead to a ban: only when refused, slowed or checked
         }
+        // A request the browser makes ahead of a click (speculation rules, <link rel=prefetch>: Sec-Purpose: prefetch)
+        // that a budget would check or slow down: nobody would see the check page, and a hover is no reason for a 429.
+        // Declined with a short 503 the browser drops; the click itself meets the shield as always. It has been
+        // counted in the budgets and noted for the bans above, so the header is no way around either; a refusal stays one.
+        if ($s->mode !== 'monitor' && ($decision->action === Decision::CHALLENGE || $decision->action === Decision::THROTTLE)
+            && self::isSpeculative($request)) {
+            self::$current = $decision;
+            $_SERVER['REQUEST_SHIELD'] = $decision->action;
+            if (!headers_sent()) {
+                http_response_code(503);
+                header('Cache-Control: no-store');
+                header('Content-Type: text/plain; charset=utf-8');
+                header('Retry-After: ' . max(1, $decision->retryAfter));
+                if ($s->debugHeader) {
+                    header('Request-Shield: speculation-declined');
+                }
+            }
+            if ($request->method !== 'HEAD') {
+                echo "Not loaded ahead.\n";
+            }
+            exit;
+        }
         // Which rule: looked up only for a request that was stopped or flagged
         // (or when every request is logged) -- a passing one costs nothing.
         $rule = null;
@@ -21265,6 +21287,26 @@ final class Shield
      * tell a check from the content it asked for. A client that sends the
      * headers without being one gets that answer too -- no way past the check.
      */
+    /**
+     * Whether the browser made the request ahead of a click, not for a visitor
+     * who asked for it: speculation rules and <link rel=prefetch> send
+     * Sec-Purpose: prefetch (prerendering "prefetch;prerender"), older browsers
+     * Purpose or X-Moz: prefetch. Only GET and HEAD.
+     */
+    public static function isSpeculative(Request $request): bool
+    {
+        if ($request->method !== 'GET' && $request->method !== 'HEAD') {
+            return false;
+        }
+        foreach (['sec-purpose', 'purpose', 'x-moz'] as $name) {
+            $value = (string) $request->header($name);
+            if ($value !== '' && preg_match('/(?:^|[\s,;])prefetch(?:$|[\s,;])/i', $value) === 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function isBackground(Request $request): bool
     {
         return strcasecmp((string) $request->header('sec-fetch-dest'), 'empty') === 0
