@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.17
 
 - Updated: The layout editor's rules for the admin siteaccesses reached by a path (`SITE-ADMIN-SPA`, the
   `EXP-ADMIN-API` budget and their examples) moved from `rules/request-shield.rules` to the new
