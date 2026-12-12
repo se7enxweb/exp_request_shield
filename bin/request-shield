@@ -41,4 +41,13 @@ if ( !expRequestShield::loadLibrary() )
     exit( 1 );
 }
 
+// "feeds <main.rules> update" (the daily cronjob part, and the timers of sites without runcronjobs.php) also brings
+// the stable browser versions up to date that browser-ceiling compares with: "browsers <main.rules> update", as a
+// process of its own (the library's command line may end with exit()).
+if ( ( $argv[1] ?? '' ) === 'feeds' && isset( $argv[2] ) && in_array( 'update', array_slice( $argv, 3 ), true ) )
+{
+    $more = in_array( '--force', $argv, true ) ? ' --force' : '';
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' ' . escapeshellarg( 'browsers' ) . ' ' . escapeshellarg( $argv[2] ) . ' update' . $more );
+}
+
 exit( \CjwNetwork\RequestShield\Cli::main( $argv ) );

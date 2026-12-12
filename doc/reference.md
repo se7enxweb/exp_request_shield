@@ -21,13 +21,14 @@ The tables follow request-shield 0.4.0, the version bundled with exp_request_shi
 5. [The rule file format](#the-rule-file-format)
 6. [The order a request is checked in](#the-order-a-request-is-checked-in)
 7. [Every rule line](#every-rule-line)
-8. [Every set key](#every-set-key)
-9. [The shipped Exponential rules](#the-shipped-exponential-rules)
-10. [The built-in rule sets](#the-built-in-rule-sets)
-11. [The expect line](#the-expect-line)
-12. [The log line](#the-log-line)
-13. [The installation's own requests](#the-installations-own-requests)
-14. [Related pages](#related-pages)
+8. [The extension's own words](#the-extensions-own-words)
+9. [Every set key](#every-set-key)
+10. [The shipped Exponential rules](#the-shipped-exponential-rules)
+11. [The built-in rule sets](#the-built-in-rule-sets)
+12. [The expect line](#the-expect-line)
+13. [The log line](#the-log-line)
+14. [The installation's own requests](#the-installations-own-requests)
+15. [Related pages](#related-pages)
 
 ## Where the configuration lives
 
@@ -88,6 +89,8 @@ The extension also brings the cronjob part **`requestshield`**, scheduled daily 
 (`CrontabSchedule_requestshield=23 4 * * *` in its `cronjob.ini.append.php`). It runs
 `request-shield feeds update` (the public blocklists the rules name with `feed`) and `request-shield crawlers update`
 (the address lists search engines and AI crawlers publish), so that blocklists and crawler verification stay current.
+`feeds update` also runs `request-shield browsers update`: the current stable Chrome major, from Google's version
+history, for `browser-ceiling` (at most every 12 hours; a failed or unbelievable answer keeps the stored one).
 Run it as the site's user; the kernel's crontab installer writes it into that user's crontab. Until the first run,
 `feed` rules decide nothing.
 
@@ -240,6 +243,22 @@ so.
 | `stats-group "<name>" <websites>`, `stats-skip <paths>` | | | statistics per customer; paths not counted when they pass |
 | `plugin <class> [from <file>]` | | | a plugin told about every decision |
 | `set <key> <value>` | | | see [every set key](#every-set-key) |
+
+## The extension's own words
+
+`lib/exp/request-shield-pace.php` (class `expRequestShieldPace`, an extension of the library with the id `exp-pace`)
+adds two words. `expRequestShield::loadLibrary()` loads it after the library and offers it, so a rule file uses the
+words without a `plugin` line; a site whose rules do not use them pays nothing but one include.
+
+| Line | Effect |
+|---|---|
+| `[ID] agent-limit <name> <n>/<unit> ua <regex> [per agent\|per client]` | a budget for the requests whose User-Agent matches the regular expression (`(?i)` for any case). `per agent` (the default): one counter for every address together, so a crawler that spreads over hundreds of addresses is held to the pace all the same; `per client`: one per address (IPv6 /64). Past it 429 with `Retry-After`. Units `s`, `sec`, `min`, `hour`, `day`, also `20/10s`. `exempt` addresses are never counted |
+| `[ID] browser-ceiling chrome block\|check [check-margin <n>] [max-age <n>d]` | a User-Agent with `Chrome/<major>` above the current stable major: up to `check-margin` majors ahead (default 3) the browser check, further ahead 403 (`block`) or the check (`check`). Beta, Dev and Canary are real browsers and solve the check, and so does a new stable release before the next fetch has seen it. The stable major is never written in a rule: `request-shield browsers <main.rules> update` keeps it in `<store-dir>/browsers/chrome.json`. Without that file, or when its last good fetch is older than `max-age` (default 60 days), the rule decides nothing, so a stale number can never refuse a real new Chrome. `HeadlessChrome/<n>` is not matched (the library's bot detection sees it) |
+
+`request-shield browsers <main.rules>` shows the stored stable major; `request-shield browsers <main.rules> update
+[--force]` fetches it (`feeds update` runs it too). `request-shield check` warns while a `browser-ceiling` has no
+version yet. Examples (`expect`) run with a store of their own, so an example cannot show a `browser-ceiling`
+decision; `tests/unit/CrawlPaceTest.php` covers it.
 
 ## Every set key
 

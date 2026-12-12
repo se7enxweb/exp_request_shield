@@ -30,6 +30,7 @@ updates of the extension replace the extension's own files.
 | `rules/exponential-admin-uri.rules` | the admin as the siteaccess `/admin` (URI matching). Includes `exponential.rules` |
 | `rules/exponential-admin-host.rules` | the admin on a host of its own (`admin.example.org`). Includes `exponential.rules` |
 | `rules/site-admin-paths.rules` | the extension's additions for the admin siteaccesses reached by a path (`/adminui`, `/editor` ...): the layout editor's API and budget. Builds on `exponential-admin-uri.rules`; included by the default main file after its settings |
+| `rules/exponential-crawl-pace.rules` | crawlers that cost more than they give: deep pagination of forums, directory and community lists (`EXP-DEEP-PAGES`), the SEO crawlers that ignore `Crawl-delay` (`EXP-SEO-*`, one budget per crawler over all its addresses), User-Agents that claim a Chrome newer than the stable one (`EXP-CHROME-AHEAD`). Included by the default main file after the crawler and feed lines; see [the extension's words](reference.md#the-extensions-own-words) |
 | `rules/exponential-basic.rules` | the frontend forms of Exponential Basic 2.4.x (`/user/login/login/`, `/forum/...`, `/trade/...`, `/calendar/...`) and the browser check on its sign-in and registration. Builds on `exponential.rules`; a Basic site's main file includes it, the default does not |
 
 The three `exponential.rules`, `exponential-admin-uri.rules` and

@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Added: `rules/exponential-crawl-pace.rules`, included by the default main file after the crawler and feed lines,
+  and copied next to a site's own main file with the others (`expRequestShield::INCLUDED_RULES`). Rule set `EXP`
+  version 0.0.1.18:
+  - `EXP-DEEP-PAGES`: the deep pages of the forums, the directory and the community lists (`.../(offset)/<n>` below
+    `/forums`, `/directory`, `/community`, behind any siteaccess) count against a budget of 30 an hour per visitor,
+    then the browser check (solved, the counter starts again; a verified crawler gets a pause). Crawlers walked these
+    uncached lists to their last page, a full render each. The first page of a list and every topic stay open.
+  - `EXP-SEO-SEMRUSH`, `EXP-SEO-SERANKING`, `EXP-SEO-AHREFS`: SemrushBot, SERankingBacklinksBot and AhrefsBot ignore
+    the `Crawl-delay` robots.txt asks of them; each is held to 6 requests a minute over all its addresses together,
+    past it 429 with `Retry-After`.
+  - `EXP-CHROME-AHEAD`: a User-Agent that claims a Chrome major above the current stable one gets the browser check up
+    to three majors ahead (Beta, Dev, Canary, and a stable release not fetched yet) and 403 beyond. The stable major
+    is fetched, never written in a rule; without a fresh one the rule decides nothing.
+- Added: the extension's own words for the rule files, `agent-limit` (a budget for one User-Agent pattern, over all
+  its addresses or per address) and `browser-ceiling` (a browser newer than its stable release), in
+  `lib/exp/request-shield-pace.php` (`expRequestShieldPace`, a library extension with a rule provider), loaded and
+  offered by `expRequestShield::loadLibrary()` for both builds of the library (PHP 7.4 and later). The new command
+  `request-shield browsers <main.rules> [update] [--force]` keeps the stable Chrome major in the store from Google's
+  version history (at most every 12 hours; an answer that cannot be read, or that falls more than one major below the
+  stored one, keeps the stored one); `request-shield feeds <main.rules> update`, which the cronjob part and the timers
+  of sites without `runcronjobs.php` run daily, runs it too. Documented in `doc/reference.md` ("The extension's own
+  words"); tested in `CrawlPaceTest` (both decisions through the shield, the feed answer, the update's safeguards,
+  the shipped file's examples).
 - Updated: A request the browser makes ahead of a click (speculation rules or `<link rel=prefetch>`, header
   `Sec-Purpose: prefetch`) that a budget would send to the browser check or slow down is declined with a short 503
   (`Cache-Control: no-store`, `Retry-After`) instead of the check page or a 429. Nobody would see the check, and the

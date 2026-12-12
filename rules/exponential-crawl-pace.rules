@@ -1,0 +1,40 @@
+# exp_request_shield: crawlers that cost a site more than they give. Included by the default main rule file after the
+# crawler and feed lines; a site's own main file includes its copy the same way (copied next to it, like the other
+# exponential*.rules). A site that wants none of it leaves the include out; one that wants a rule changed writes its
+# own line in its main file instead of the include and copies the others.
+#
+# Copyright (C) 1998 - 2026 Exponential Foundation and 7x. GNU General Public License v2.0 (or any later version).
+
+ids EXP
+version 0.0.1.18
+
+# Deep pagination of the forums, the directory and the community pages ((offset)/<n>): lists without a cache that
+# crawlers walk to the last page, each one a full render. Thirty pages an hour per visitor, then the browser check
+# (a reader solves it once and goes on); a verified crawler gets a pause instead. The first page of every list and
+# every topic stay open.
+match regex (?i)^(/[a-z0-9_]+)?/(forums|directory|community)(/.*)?/\(offset\)/\d+ {
+  [EXP-DEEP-PAGES] limit deep-pages 30/hour on-exceeded challenge   # deep pages of the forums, directory, community: 30 an hour per visitor, then the check
+  expect GET /forums/developer/(offset)/20                  times 30   answered
+  expect GET /forums/developer/(offset)/20                  times 31   check by EXP-DEEP-PAGES
+  expect GET /community/profile/1234/(offset)/40            times 31   check by EXP-DEEP-PAGES
+  expect GET /directory/extensions/(offset)/10              times 31   check by EXP-DEEP-PAGES
+  expect GET /forums/developer/a-topic                      times 31   answered   # a topic and a list's first page do not count
+}
+
+# SEO crawlers that ignore Crawl-delay (robots.txt asks them for one request every ten seconds): held to that pace
+# here, counted over every address they use together, past it 429 with Retry-After. Search engines are not affected.
+[EXP-SEO-SEMRUSH]   agent-limit semrush   6/min ua (?i)SemrushBot             # SemrushBot: 6 a minute, all its addresses together
+[EXP-SEO-SERANKING] agent-limit seranking 6/min ua (?i)SERankingBacklinksBot  # SERankingBacklinksBot: 6 a minute, all its addresses together
+[EXP-SEO-AHREFS]    agent-limit ahrefs    6/min ua (?i)AhrefsBot              # AhrefsBot: 6 a minute, all its addresses together
+expect GET /about ua "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)"  times 6   answered
+expect GET /about ua "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)"  times 7   429 by EXP-SEO-AHREFS
+expect GET /about ua "Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html)"  times 7   429 by EXP-SEO-SEMRUSH
+expect GET /about ua "Mozilla/5.0 (compatible; SERankingBacklinksBot/1.0; +https://seranking.com/backlinks-crawler)"  times 7   429 by EXP-SEO-SERANKING
+expect GET /about ua "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" from 66.249.66.1  times 7   answered
+
+# A User-Agent that claims a Chrome newer than the current stable release: up to three majors ahead the browser check
+# (Beta, Dev and Canary are real browsers and solve it, and so does a new stable release before the daily fetch has
+# seen it), further ahead 403. The stable major is fetched by "request-shield browsers <main.rules> update", which
+# "feeds update" (the extension's daily cronjob part) runs; it is never written here, so the rule cannot go stale.
+# Without a fetched version, or one older than 60 days, the rule decides nothing.
+[EXP-CHROME-AHEAD]  browser-ceiling chrome block check-margin 3 max-age 60d  # a Chrome newer than the stable one: the check up to 3 majors ahead, then 403

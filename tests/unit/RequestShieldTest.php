@@ -224,6 +224,7 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
         @mkdir( $dir, 0755, true );
         $src = self::ext() . '/rules';
         copy( "$src/exponential.rules", "$dir/exponential.rules" );
+        copy( "$src/exponential-crawl-pace.rules", "$dir/exponential-crawl-pace.rules" );
         $host = preg_replace( '/^include\s+exponential\.rules.*\n/m', '',
             str_replace( 'site admin.example.org {', 'site edit.example.org {', file_get_contents( "$src/exponential-admin-host.rules" ) ) );
         file_put_contents( "$dir/exponential-admin-host.rules", $host );
@@ -261,6 +262,7 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
         @mkdir( $dir, 0755, true );
         copy( "$src/exponential.rules", "$dir/exponential.rules" );
         copy( "$src/exponential-basic.rules", "$dir/exponential-basic.rules" );
+        copy( "$src/exponential-crawl-pace.rules", "$dir/exponential-crawl-pace.rules" );
         $host = preg_replace( '/^include\s+exponential\.rules.*\n/m', '',
             str_replace( 'site admin.example.org {', 'site edit.example.org {', file_get_contents( "$src/exponential-admin-host.rules" ) ) );
         file_put_contents( "$dir/exponential-admin-host.rules", $host );

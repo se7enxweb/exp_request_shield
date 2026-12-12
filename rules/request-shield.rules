@@ -116,6 +116,10 @@ expect GET /user/login ua "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.g
 feed spamhaus-drop deny
 feed feodo deny
 
+# Crawlers that cost more than they give: deep pagination of forums, directory and community lists, SEO crawlers that
+# ignore Crawl-delay, and User-Agents that claim a Chrome newer than the stable one (exponential-crawl-pace.rules).
+include     exponential-crawl-pace.rules
+
 # --------------------------------------------------------------------------
 # Where the shield writes: relative paths are relative to this file. From
 # extension/exp_request_shield/rules/ three levels up is the installation's

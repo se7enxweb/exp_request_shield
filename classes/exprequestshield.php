@@ -42,7 +42,11 @@ class expRequestShield
     /** The rule files next to the main one: copied with it when a site gets its own main file (an include may not
      * leave its directory). The default main file includes exponential-admin-uri.rules and site-admin-paths.rules; an
      * Exponential Basic 2.4.x site's main file adds exponential-basic.rules. */
-    const INCLUDED_RULES = array( 'exponential.rules', 'exponential-admin-uri.rules', 'site-admin-paths.rules', 'exponential-admin-host.rules', 'exponential-basic.rules' );
+    const INCLUDED_RULES = array( 'exponential.rules', 'exponential-admin-uri.rules', 'site-admin-paths.rules', 'exponential-admin-host.rules', 'exponential-basic.rules', 'exponential-crawl-pace.rules' );
+
+    /** The extension's own words for the rule files (agent-limit, browser-ceiling), loaded after the library. In lib/,
+     * which the kernel's .autoloadignore leaves out: its classes implement the library's interfaces. */
+    const PACE_FILE = 'lib/exp/request-shield-pace.php';
 
     /** The file whose presence in the var directory switches the shield off without touching config.php. */
     const PAUSE_FILE = 'PAUSED';
@@ -203,17 +207,27 @@ class expRequestShield
      */
     public static function loadLibrary()
     {
-        if ( class_exists( 'CjwNetwork\\RequestShield\\Shield', false ) )
-            return true;
-        $dir = self::libraryDir();
-        if ( !is_file( $dir . '/' . self::LIBRARY_FILES[0] ) )
-            return false;
-        foreach ( self::LIBRARY_FILES as $file )
+        if ( !class_exists( 'CjwNetwork\\RequestShield\\Shield', false ) )
         {
-            if ( is_file( $dir . '/' . $file ) )
-                require_once $dir . '/' . $file;
+            $dir = self::libraryDir();
+            if ( !is_file( $dir . '/' . self::LIBRARY_FILES[0] ) )
+                return false;
+            foreach ( self::LIBRARY_FILES as $file )
+            {
+                if ( is_file( $dir . '/' . $file ) )
+                    require_once $dir . '/' . $file;
+            }
+            if ( !class_exists( 'CjwNetwork\\RequestShield\\Shield', false ) )
+                return false;
         }
-        return class_exists( 'CjwNetwork\\RequestShield\\Shield', false );
+        // The extension's own words (agent-limit, browser-ceiling), offered to the library so the rule files can use
+        // them without a "plugin" line. A request whose rules do not use them pays one include and nothing else.
+        if ( !class_exists( 'expRequestShieldPace', false ) && is_file( self::extensionDir() . '/' . self::PACE_FILE ) )
+        {
+            require_once self::extensionDir() . '/' . self::PACE_FILE;
+            \CjwNetwork\RequestShield\Rules\Vocabulary::offer( 'expRequestShieldPace' );
+        }
+        return true;
     }
 
     /** The exception Exponential Velocity throws for exit() in a worker, so that it ends the request, not the worker. */
