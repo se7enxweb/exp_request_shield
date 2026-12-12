@@ -29,6 +29,7 @@ updates of the extension replace the extension's own files.
 | `rules/exponential.rules` | the frontend: system URLs, internal files, view parameters, forms, the search, the pace. Included, never loaded on its own |
 | `rules/exponential-admin-uri.rules` | the admin as the siteaccess `/admin` (URI matching). Includes `exponential.rules` |
 | `rules/exponential-admin-host.rules` | the admin on a host of its own (`admin.example.org`). Includes `exponential.rules` |
+| `rules/site-admin-paths.rules` | the extension's additions for the admin siteaccesses reached by a path (`/adminui`, `/editor` ...): the layout editor's API and budget. Builds on `exponential-admin-uri.rules`; included by the default main file after its settings |
 
 The three `exponential*.rules` files are copied unchanged from the library's
 `examples/exponential/`; why each rule exists is explained in the library's
@@ -75,6 +76,13 @@ with `exponential-admin-host.rules` a copy whose `site admin.example.org {` name
 the admin's host names (`site edit.example.org admin.example.org {`) and whose own
 `include exponential.rules` line is removed. After the first `site` block only
 further `site` blocks, `include`, `ids` and `version` may follow.
+
+Made from the default main file, that means: `include exponential-admin-uri.rules`
+becomes `include exponential.rules`, and the line `include site-admin-paths.rules`
+goes. That file names the library's `EXP-ADMIN-SPA` and `EXP-ADMIN-API`, which only
+`exponential-admin-uri.rules` defines; the admin host's block has its own
+(`EXP-AH-SPA`, `EXP-AH-API`). `request-shield check` and `test` pass for both setups;
+the extension's unit tests build both.
 
 The three `exponential*.rules` are copied next to the site's main file: an
 `include` may not leave its directory with `..`. After an update of the

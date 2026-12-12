@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Updated: The layout editor's rules for the admin siteaccesses reached by a path (`SITE-ADMIN-SPA`, the
+  `EXP-ADMIN-API` budget and their examples) moved from `rules/request-shield.rules` to the new
+  `rules/site-admin-paths.rules`, included by the default main file right after its settings. They build on the
+  library's `EXP-ADMIN-SPA` and `EXP-ADMIN-API`, which only `exponential-admin-uri.rules` defines. A site whose admin
+  has a host of its own, made from the default main file as `doc/configuration.md` says, now leaves that one line out
+  as well: with 0.0.1.16 its `request-shield check` stopped at "no rule has that ID", and with those lines removed by
+  hand `request-shield test` still failed two examples (a `DELETE` to `/admin/...` and the admin host's
+  `DELETE /content/view/full/2`, refused by `SITE-ADMIN-SPA` before `EXP-AH-SPA`). Setup > Request shield copies
+  `site-admin-paths.rules` next to a site's new main file too. The unit tests check and test the shipped rules for
+  both setups. Rule set `SITE` version 0.0.1.10. No change for a site that runs the default main file.
+
 ## 0.0.1.16
 
 - Updated: `EXP-POST` takes the sign-in form at `/user/login/` (with the slash, as many designs post it), the forms of

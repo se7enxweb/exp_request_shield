@@ -212,6 +212,55 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
         $this->assertSame( 0, $code, implode( "\n", $test ) );
         $this->assertMatchesRegularExpression( '/^\d+ examples: \d+ pass\.$/', end( $test ) );
     }
+    /**
+     * An admin on a host of its own, built as doc/configuration.md says: exponential.rules instead of the admin-by-path
+     * files (exponential-admin-uri.rules and site-admin-paths.rules), the admin host's block last. Every example
+     * of every file passes there too. Up to 0.0.1.16 the main file named EXP-ADMIN-SPA and EXP-ADMIN-API itself, so
+     * "check" refused such a file ("no rule has that ID") and "test" failed two examples.
+     */
+    public function testTheShippedRulesPassForAnAdminOnAHostOfItsOwn()
+    {
+        $dir = sys_get_temp_dir() . '/rs-admin-host-' . getmypid();
+        @mkdir( $dir, 0755, true );
+        $src = self::ext() . '/rules';
+        copy( "$src/exponential.rules", "$dir/exponential.rules" );
+        $host = preg_replace( '/^include\s+exponential\.rules.*\n/m', '',
+            str_replace( 'site admin.example.org {', 'site edit.example.org {', file_get_contents( "$src/exponential-admin-host.rules" ) ) );
+        file_put_contents( "$dir/exponential-admin-host.rules", $host );
+        $main = file_get_contents( "$src/request-shield.rules" );
+        $main = preg_replace( '/^include\s+exponential-admin-uri\.rules.*$/m', 'include     exponential.rules', $main, -1, $uri );
+        $main = preg_replace( '/^include\s+site-admin-paths\.rules.*\n/m', '', $main, -1, $paths );
+        $this->assertSame( array( 1, 1 ), array( $uri, $paths ), 'the main file includes both admin-by-path files once' );
+        $main = preg_replace( '/^set(\s+)(store-dir|log)\s.*$/m', 'set$1$2 ' . $dir . '/var/$2', $main );
+        file_put_contents( "$dir/request-shield.rules", $main . "\ninclude     exponential-admin-host.rules\n" );
+        $php = escapeshellarg( PHP_BINARY );
+        $cli = escapeshellarg( self::ext() . '/bin/request-shield' );
+        exec( "$php $cli check " . escapeshellarg( "$dir/request-shield.rules" ) . ' 2>&1', $check );
+        exec( "$php $cli test " . escapeshellarg( "$dir/request-shield.rules" ) . ' 2>&1', $test, $code );
+        $all = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+        foreach ( $all as $f )
+            $f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
+        rmdir( $dir );
+        $this->assertNotEmpty( preg_grep( '/^ok: /', $check ), implode( "\n", $check ) );
+        $this->assertSame( 0, $code, implode( "\n", $test ) );
+        $this->assertMatchesRegularExpression( '/^\d+ examples: \d+ pass\.$/', end( $test ) );
+    }
+
+    /** Every rule file the default main file includes is copied next to the site's own main file (an include may not
+     * leave its directory): site-admin-paths.rules came in 0.0.1.17. */
+    public function testEveryIncludedRuleFileIsCopiedWithTheSitesOwnMainFile()
+    {
+        preg_match_all( '/^include\s+([^@\s]\S*)/m', file_get_contents( self::ext() . '/rules/request-shield.rules' ), $m );
+        $this->assertNotEmpty( $m[1] );
+        foreach ( $m[1] as $name )
+        {
+            $this->assertContains( $name, expRequestShield::INCLUDED_RULES );
+            $this->assertFileExists( self::ext() . '/rules/' . $name );
+        }
+        foreach ( expRequestShield::INCLUDED_RULES as $name )
+            $this->assertFileExists( self::ext() . '/rules/' . $name );
+    }
+
     public function testTheInstallationsOwnRequestsPassWithAValidSignature()
     {
         $now = 1763100000;

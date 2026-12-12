@@ -39,6 +39,10 @@ class expRequestShield
      */
     const LIBRARY_FILES = array( 'request-shield.php', 'request-shield-stats.php', 'request-shield-api.php', 'request-shield-waf.php', 'request-shield-cache.php' );
 
+    /** The rule files next to the main one: copied with it when a site gets its own main file (an include may not
+     * leave its directory). The default main file includes exponential-admin-uri.rules and site-admin-paths.rules. */
+    const INCLUDED_RULES = array( 'exponential.rules', 'exponential-admin-uri.rules', 'site-admin-paths.rules', 'exponential-admin-host.rules' );
+
     /** The file whose presence in the var directory switches the shield off without touching config.php. */
     const PAUSE_FILE = 'PAUSED';
 
@@ -480,7 +484,7 @@ class expRequestShield
     /**
      * The site's own main rule file made from the extension's default: the
      * same rules, now the site's to change; the store and the log stay in
-     * var/request-shield/. Its includes name the exponential*.rules copied next
+     * var/request-shield/. Its includes name the rule files copied next (INCLUDED_RULES)
      * to it (an include may not leave its directory with "..").
      *
      * @return string
@@ -491,7 +495,7 @@ class expRequestShield
         $text = str_replace( array( 'set         store-dir ../../../var/', 'set         log ../../../var/' ),
                              array( 'set         store-dir ../../var/', 'set         log ../../var/' ), $text );
         return "# The site's main rule file, made by Setup > Request shield from the extension's default on " . gmdate( 'Y-m-d' ) . ".\n"
-             . "# It is the site's own now, as are the exponential*.rules copied next to it: updates of the extension no longer\n"
+             . "# It is the site's own now, as are the *.rules copied next to it: updates of the extension no longer\n"
              . "# change them (compare them with extension/exp_request_shield/rules/ after an update). Relative paths are\n"
              . "# relative to this file (settings/request-shield/).\n#\n" . $text;
     }
@@ -542,7 +546,7 @@ class expRequestShield
             if ( !is_dir( dirname( $file ) ) && !@mkdir( dirname( $file ), 0750, true ) )
                 return array( 'ok' => false, 'text' => 'The directory ' . dirname( $file ) . ' cannot be created.', 'file' => $file, 'backup' => null );
             // the included rules next to the new file, never over a copy the site already has
-            foreach ( array( 'exponential.rules', 'exponential-admin-uri.rules', 'exponential-admin-host.rules' ) as $name )
+            foreach ( self::INCLUDED_RULES as $name )
             {
                 $to = dirname( $file ) . '/' . $name;
                 if ( !is_file( $to ) && !@copy( self::extensionDir() . '/rules/' . $name, $to ) )

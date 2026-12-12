@@ -53,14 +53,17 @@ and copies the three `exponential*.rules` next to it. By hand:
 ```bash
 mkdir -p settings/request-shield
 cp extension/exp_request_shield/rules/request-shield.rules \
-   extension/exp_request_shield/rules/exponential*.rules settings/request-shield/
+   extension/exp_request_shield/rules/exponential*.rules \
+   extension/exp_request_shield/rules/site-admin-paths.rules settings/request-shield/
 ```
 
 An `include` may not leave its file's directory with `..` (the library refuses
 it), so the site's main file includes the copies beside it. In the copy:
 
 1. Pick the admin's file: `include exponential-admin-uri.rules` for the admin as
-   `/admin`, `exponential-admin-host.rules` when it has a host name of its own.
+   `/admin`, `exponential-admin-host.rules` when it has a host name of its own
+   (then `include exponential.rules` first, the admin host file last, and the line
+   `include site-admin-paths.rules` removed; see doc/configuration.md).
    After an update of the extension, compare the copies with
    `extension/exp_request_shield/rules/` and take the new ones over.
 2. Fix the paths: from `settings/request-shield/` the installation's root is two
