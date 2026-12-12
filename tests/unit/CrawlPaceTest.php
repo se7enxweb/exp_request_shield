@@ -54,6 +54,30 @@ class CrawlPaceTest extends PHPUnit\Framework\TestCase
         file_put_contents( expRequestShieldPace::versionFile( $this->dir . '/var/store', 'chrome' ), json_encode( array( 'stable' => $major, 'fetched' => $fetched, 'checked' => $fetched ) ) );
     }
 
+    /**
+     * A Velocity worker keeps the classes between requests but puts static properties back to their defaults: the
+     * library's registry of extensions is empty again while expRequestShieldPace is still loaded. loadLibrary() offers
+     * it on every call, so the words stay known.
+     */
+    public function testTheWordsStayKnownWhenTheStaticsAreReset()
+    {
+        $r = new ReflectionClass( 'CjwNetwork\\RequestShield\\Rules\\Vocabulary' );
+        foreach ( array( 'offered' => array(), 'shipped' => false, 'words' => null, 'settings' => null ) as $name => $value )
+        {
+            if ( $r->hasProperty( $name ) )
+            {
+                $p = $r->getProperty( $name );
+                $p->setValue( null, $value );
+            }
+        }
+        $this->assertArrayNotHasKey( 'exp-pace', \CjwNetwork\RequestShield\Rules\Vocabulary::extensions() );
+        $this->assertTrue( expRequestShield::loadLibrary() );
+        $this->assertSame( 'expRequestShieldPace', \CjwNetwork\RequestShield\Rules\Vocabulary::extensions()['exp-pace'] ?? null );
+        $file = $this->rules( "[T-ONE] agent-limit x 3/min ua Bot" );
+        $s = \CjwNetwork\RequestShield\Settings::load( $file, $this->dir . '/var/compiled' );
+        $this->assertNotEmpty( $s->ext['exp-pace']['limits'] ?? array() );
+    }
+
     public function testTheShippedFileChecksAndEveryExamplePasses()
     {
         $src = self::ext() . '/rules/exponential-crawl-pace.rules';

@@ -221,12 +221,13 @@ class expRequestShield
                 return false;
         }
         // The extension's own words (agent-limit, browser-ceiling), offered to the library so the rule files can use
-        // them without a "plugin" line. A request whose rules do not use them pays one include and nothing else.
+        // them without a "plugin" line. Offered on every call, not only when the file is loaded: a Velocity worker
+        // keeps the classes between requests but puts static properties back, the library's registry of extensions
+        // with them (the words were unknown from the second request on, 2026-12-12). A second offer is a lookup.
         if ( !class_exists( 'expRequestShieldPace', false ) && is_file( self::extensionDir() . '/' . self::PACE_FILE ) )
-        {
             require_once self::extensionDir() . '/' . self::PACE_FILE;
+        if ( class_exists( 'expRequestShieldPace', false ) )
             \CjwNetwork\RequestShield\Rules\Vocabulary::offer( 'expRequestShieldPace' );
-        }
         return true;
     }
 
