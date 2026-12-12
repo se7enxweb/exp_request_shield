@@ -110,9 +110,16 @@ expect GET /news/(offset)/99999999                 404   # counting through a li
 # --------------------------------------------------------------------------
 # A POST only where Exponential takes one. Anything else: 405 -- a bot that
 # posts to every address it finds gets nowhere. Add your extensions' modules.
-[EXP-POST]      allow POST **/paypal/notify_url/** **/user/login **/user/register **/user/forgotpassword **/user/password/** **/user/edit/** **/user/preferences/** **/user/passkeys **/user/passkeys/** **/user/sessions **/user/sessions/** **/user/security **/user/security/** **/user/deactivate **/user/deactivate/** **/user2fa/** **/content/action **/content/edit/** **/content/collectedinfo/** **/content/tipafriend/** **/content/search **/content/advancedsearch **/comment/** **/shop/** **/ezjscore/** **/notification/** **/newsletter/** /api/**   # forms: login, register, collect information, comments, basket, AJAX, REST (the admin: in its own file)
+# The sign-in form of many designs posts to /user/login/ (with the slash). The forms of the digg extensions
+# (sevenx_digg, sevenx_diggclone: votes, story reports, follows) are listed too: on a site without them those
+# addresses answer 404, as any unknown module does.
+[EXP-POST]      allow POST **/paypal/notify_url/** **/user/login **/user/login/ **/user/register **/user/forgotpassword **/user/password/** **/user/edit/** **/user/preferences/** **/user/passkeys **/user/passkeys/** **/user/sessions **/user/sessions/** **/user/security **/user/security/** **/user/deactivate **/user/deactivate/** **/user2fa/** **/content/action **/contextual/action **/diggmoderation/report **/diggmoderation/confirm/** **/diggcat/follow **/diggcat/members **/diggcat/followmember **/content/edit/** **/content/collectedinfo/** **/content/tipafriend/** **/content/search **/content/advancedsearch **/comment/** **/shop/** **/ezjscore/** **/notification/** **/mailpreferences/** **/apikey/** **/newsletter/** /api/**   # forms: login, register, collect information, comments, basket, AJAX, REST (the admin: in its own file)
 expect POST /news/2026/fit-and-healthy            405   # no form lives at a page's alias
 expect POST /ezjscore/call/ezstarrating::rate      answered
+expect POST /user/login/ with pass                 answered   # the sign-in form posts with the slash
+expect POST /contextual/action with pass           answered   # the digg vote form (sevenx_digg)
+expect POST /diggmoderation/report with pass       answered   # the story report form (sevenx_digg)
+expect POST /diggcat/follow with pass              answered   # follow a category (sevenx_diggclone)
 expect POST /user/passkeys with pass               answered   # add or remove a passkey (account page)
 expect POST /user/sessions with pass               answered   # sign out other sessions
 expect POST /user2fa/verify with pass               answered   # the second sign-in step

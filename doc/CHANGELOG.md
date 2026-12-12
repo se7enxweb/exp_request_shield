@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Updated: `EXP-POST` takes the sign-in form at `/user/login/` (with the slash, as many designs post it), the forms of
+  the digg extensions (sevenx_digg, sevenx_diggclone: `/contextual/action` votes, `/diggmoderation/report` and
+  `/diggmoderation/confirm/`, `/diggcat/follow`, `/diggcat/members`, `/diggcat/followmember`) and, where missing,
+  `/mailpreferences/` and `/apikey/`. Sites using these forms got 405 ("Not here") for every sign-in, vote, report or
+  follow. On a site without the digg extensions those addresses answer 404 like any unknown module. New `expect`
+  lines for the sign-in, the vote, the report and the follow form. Sites with their own copy of `exponential.rules`
+  need the same change in their copy.
+
 ## 0.0.1.15
 
 - Updated: The sitemap's and tag cloud's own paging links are open again: the new rule `EXP-SYSVIEW-PAGES` lifts
