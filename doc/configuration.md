@@ -30,8 +30,10 @@ updates of the extension replace the extension's own files.
 | `rules/exponential-admin-uri.rules` | the admin as the siteaccess `/admin` (URI matching). Includes `exponential.rules` |
 | `rules/exponential-admin-host.rules` | the admin on a host of its own (`admin.example.org`). Includes `exponential.rules` |
 | `rules/site-admin-paths.rules` | the extension's additions for the admin siteaccesses reached by a path (`/adminui`, `/editor` ...): the layout editor's API and budget. Builds on `exponential-admin-uri.rules`; included by the default main file after its settings |
+| `rules/exponential-basic.rules` | the frontend forms of Exponential Basic 2.4.x (`/user/login/login/`, `/forum/...`, `/trade/...`, `/calendar/...`) and the browser check on its sign-in and registration. Builds on `exponential.rules`; a Basic site's main file includes it, the default does not |
 
-The three `exponential*.rules` files are copied unchanged from the library's
+The three `exponential.rules`, `exponential-admin-uri.rules` and
+`exponential-admin-host.rules` are copied unchanged from the library's
 `examples/exponential/`; why each rule exists is explained in the library's
 [Exponential use case](https://github.com/se7enxweb/request-shield/blob/main/docs/use-cases/exponential.md).
 
@@ -98,6 +100,28 @@ with `replace [ID] ...`:
 Every rule has an ID, and `expect` lines next to it are examples that
 `bin/request-shield test` decides. Add your own site's addresses as examples,
 above all near misses (a page alias that must not be refused).
+
+### Exponential Basic 2.4.x
+
+Exponential Basic 2.4.x loads `config.php` the same way (`index.php` loads
+`vendor/autoload.php`, Composer loads `autoload.php`, and `autoload.php` loads
+`config.php`), so the hook works unchanged. Its modules post their forms to
+their own paths, which `EXP-POST` does not know, so its main file includes
+`exponential-basic.rules` after `exponential.rules` and its settings, before the
+admin host's file:
+
+```
+include exponential.rules
+set mode enforce
+...
+include exponential-basic.rules           # Basic's forms (BASIC-POST) and its sign-in check (BASIC-LOGIN)
+include exponential-admin-host.rules      # last
+```
+
+Basic has no `runcronjobs.php`: run the lists' update (`request-shield feeds
+<main.rules> update` and `request-shield crawlers <main.rules> update`) from a
+timer or cron job of its own. The extension's admin module and cronjob part need
+the 4.x-6.x kernel; the shield itself does not.
 
 ## Paths and constants
 

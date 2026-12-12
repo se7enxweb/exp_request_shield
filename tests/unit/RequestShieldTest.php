@@ -246,6 +246,43 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
         $this->assertMatchesRegularExpression( '/^\d+ examples: \d+ pass\.$/', end( $test ) );
     }
 
+    /**
+     * An Exponential Basic 2.4.x site, built as doc/configuration.md says: the admin on a host of its own, and
+     * exponential-basic.rules after the settings, before the admin host's file. Every example passes, Basic's
+     * own included (its forms answered, the sign-in checked, the root and stray paths still 405). The default main
+     * file leaves it out: a 4.x-6.x site keeps answering 405 to those paths.
+     */
+    public function testTheBasicRulesPassForAnExponentialBasicSite()
+    {
+        $src = self::ext() . '/rules';
+        $default = file_get_contents( "$src/request-shield.rules" );
+        $this->assertDoesNotMatchRegularExpression( '/^include\s+exponential-basic\.rules/m', $default, 'only a Basic site includes it' );
+        $dir = sys_get_temp_dir() . '/rs-basic-' . getmypid();
+        @mkdir( $dir, 0755, true );
+        copy( "$src/exponential.rules", "$dir/exponential.rules" );
+        copy( "$src/exponential-basic.rules", "$dir/exponential-basic.rules" );
+        $host = preg_replace( '/^include\s+exponential\.rules.*\n/m', '',
+            str_replace( 'site admin.example.org {', 'site edit.example.org {', file_get_contents( "$src/exponential-admin-host.rules" ) ) );
+        file_put_contents( "$dir/exponential-admin-host.rules", $host );
+        $main = preg_replace( '/^include\s+exponential-admin-uri\.rules.*$/m', 'include     exponential.rules', $default );
+        $main = preg_replace( '/^include\s+site-admin-paths\.rules.*\n/m', '', $main );
+        $main = preg_replace( '/^set(\s+)(store-dir|log)\s.*$/m', 'set$1$2 ' . $dir . '/var/$2', $main );
+        file_put_contents( "$dir/request-shield.rules",
+            $main . "\ninclude     exponential-basic.rules\ninclude     exponential-admin-host.rules\n" );
+        $php = escapeshellarg( PHP_BINARY );
+        $cli = escapeshellarg( self::ext() . '/bin/request-shield' );
+        exec( "$php $cli check " . escapeshellarg( "$dir/request-shield.rules" ) . ' 2>&1', $check );
+        exec( "$php $cli test " . escapeshellarg( "$dir/request-shield.rules" ) . ' 2>&1', $test, $code );
+        $all = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+        foreach ( $all as $f )
+            $f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
+        rmdir( $dir );
+        $this->assertNotEmpty( preg_grep( '/^ok: .*\bBASIC 20/', $check ), implode( "\n", $check ) );
+        $this->assertSame( 0, $code, implode( "\n", $test ) );
+        $this->assertNotEmpty( preg_grep( '/^BASIC-POST\s/', $test ), 'the Basic examples ran' );
+        $this->assertMatchesRegularExpression( '/^\d+ examples: \d+ pass\.$/', end( $test ) );
+    }
+
     /** Every rule file the default main file includes is copied next to the site's own main file (an include may not
      * leave its directory): site-admin-paths.rules came in 0.0.1.17. */
     public function testEveryIncludedRuleFileIsCopiedWithTheSitesOwnMainFile()

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Added: `rules/exponential-basic.rules`, the frontend forms of Exponential Basic 2.4.x. Basic's modules post to their
+  own paths (`/user/login/login/`, `/user/userwithaddress/edit/...`, `/forum/messageedit/...`, `/trade/cart/`,
+  `/calendar/appointmentedit/...`, `/poll/...` ...), which `EXP-POST` does not know, so every Basic form answered 405
+  under the default rules. `BASIC-POST` allows POST to the paths of Basic's modules that have forms (the form actions
+  of their user templates); the root and any other path still answer 405. `BASIC-LOGIN` asks for the browser check on
+  Basic's sign-in, registration and lost-password pages, as `EXP-LOGIN` does for the 4.x-6.x paths. A Basic site's
+  main file includes it after `exponential.rules` and its settings, before the admin host's file; the default main
+  file does not include it. It is copied next to a site's own main file with the others
+  (`expRequestShield::INCLUDED_RULES`). The unit tests check and test a Basic main file built as
+  `doc/configuration.md` says. Rule set `BASIC` version 2026-12-12.1.
+
 ## 0.0.1.17
 
 - Updated: The layout editor's rules for the admin siteaccesses reached by a path (`SITE-ADMIN-SPA`, the

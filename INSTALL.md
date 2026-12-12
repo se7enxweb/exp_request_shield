@@ -64,6 +64,8 @@ it), so the site's main file includes the copies beside it. In the copy:
    `/admin`, `exponential-admin-host.rules` when it has a host name of its own
    (then `include exponential.rules` first, the admin host file last, and the line
    `include site-admin-paths.rules` removed; see doc/configuration.md).
+   An Exponential Basic 2.4.x site adds `include exponential-basic.rules` after
+   its settings, before the admin host file (its forms post to their own paths).
    After an update of the extension, compare the copies with
    `extension/exp_request_shield/rules/` and take the new ones over.
 2. Fix the paths: from `settings/request-shield/` the installation's root is two

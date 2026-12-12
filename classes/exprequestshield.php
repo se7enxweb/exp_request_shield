@@ -40,8 +40,9 @@ class expRequestShield
     const LIBRARY_FILES = array( 'request-shield.php', 'request-shield-stats.php', 'request-shield-api.php', 'request-shield-waf.php', 'request-shield-cache.php' );
 
     /** The rule files next to the main one: copied with it when a site gets its own main file (an include may not
-     * leave its directory). The default main file includes exponential-admin-uri.rules and site-admin-paths.rules. */
-    const INCLUDED_RULES = array( 'exponential.rules', 'exponential-admin-uri.rules', 'site-admin-paths.rules', 'exponential-admin-host.rules' );
+     * leave its directory). The default main file includes exponential-admin-uri.rules and site-admin-paths.rules; an
+     * Exponential Basic 2.4.x site's main file adds exponential-basic.rules. */
+    const INCLUDED_RULES = array( 'exponential.rules', 'exponential-admin-uri.rules', 'site-admin-paths.rules', 'exponential-admin-host.rules', 'exponential-basic.rules' );
 
     /** The file whose presence in the var directory switches the shield off without touching config.php. */
     const PAUSE_FILE = 'PAUSED';
