@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.18
 
 - Added: `rules/exponential-crawl-pace.rules`, included by the default main file after the crawler and feed lines,
   and copied next to a site's own main file with the others (`expRequestShield::INCLUDED_RULES`). Rule set `EXP`
