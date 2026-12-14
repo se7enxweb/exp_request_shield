@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.1.19
+
+- Updated: `EXP-POST` takes the forms of the version history page at `/content/history/` and
+  `/content/versionview/` (compare versions, copy and edit, remove versions): signed-in editors got 405 ("method not
+  allowed here") for each of them. It also takes the forms of the expformmail extension (se7enxweb/expformmail 1.0.0)
+  at `/formmail/receive/` and `/formmail/withdraw/`, like the other extension forms listed there; on a site without
+  expformmail those addresses answer 404 like any unknown module. New `expect` lines for each of the four addresses.
+  Sites with their own copy of `exponential.rules` need the same change in their copy (`doc/troubleshooting.md`).
+  Rule set version 2026-12-13.1.
+
 ## 0.0.1.18
 
 - Added: `rules/exponential-crawl-pace.rules`, included by the default main file after the crawler and feed lines,

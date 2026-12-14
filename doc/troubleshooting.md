@@ -74,6 +74,10 @@ PATCH and DELETE only for the layout editor's API (`EXP-ADMIN-SPA`).
 - The layout editor's "discard draft" or "save" says "Something went wrong": the site's copy of the admin rules
   predates exp_request_shield 0.0.1.4; take `EXP-ADMIN-SPA` and its `method` line from the extension's
   `rules/exponential-admin-uri.rules` (or `EXP-AH-SPA` from `-host.rules`).
+- The version history page (compare versions, copy and edit, remove versions) or an expformmail form answers 405
+  ("method not allowed here"): the site's copy of `exponential.rules` predates exp_request_shield 0.0.1.19; add
+  `**/content/history/** **/content/versionview/**` and `**/formmail/receive/** **/formmail/withdraw/**` to its
+  `EXP-POST` line, as the extension's `rules/exponential.rules` has them.
 
 ## Preloaders, warmers and your own scripts
 

@@ -18,7 +18,7 @@
 # "monitor" in front.
 
 ids EXP
-version 2026-12-11.1
+version 2026-12-13.1
 
 # --------------------------------------------------------------------------
 # 0. The site
@@ -112,8 +112,10 @@ expect GET /news/(offset)/99999999                 404   # counting through a li
 # posts to every address it finds gets nowhere. Add your extensions' modules.
 # The sign-in form of many designs posts to /user/login/ (with the slash). The forms of the digg extensions
 # (sevenx_digg, sevenx_diggclone: votes, story reports, follows) are listed too: on a site without them those
-# addresses answer 404, as any unknown module does.
-[EXP-POST]      allow POST **/paypal/notify_url/** **/user/login **/user/login/ **/user/register **/user/forgotpassword **/user/password/** **/user/edit/** **/user/preferences/** **/user/passkeys **/user/passkeys/** **/user/sessions **/user/sessions/** **/user/security **/user/security/** **/user/deactivate **/user/deactivate/** **/user2fa/** **/content/action **/contextual/action **/diggmoderation/report **/diggmoderation/confirm/** **/diggcat/follow **/diggcat/members **/diggcat/followmember **/content/edit/** **/content/collectedinfo/** **/content/tipafriend/** **/content/search **/content/advancedsearch **/comment/** **/shop/** **/ezjscore/** **/notification/** **/mailpreferences/** **/apikey/** **/newsletter/** /api/**   # forms: login, register, collect information, comments, basket, AJAX, REST (the admin: in its own file)
+# addresses answer 404, as any unknown module does. The version history page posts its forms (compare versions,
+# copy and edit, remove versions) to /content/history/ and /content/versionview/; the forms of the expformmail
+# extension post to /formmail/receive/ and /formmail/withdraw/.
+[EXP-POST]      allow POST **/paypal/notify_url/** **/user/login **/user/login/ **/user/register **/user/forgotpassword **/user/password/** **/user/edit/** **/user/preferences/** **/user/passkeys **/user/passkeys/** **/user/sessions **/user/sessions/** **/user/security **/user/security/** **/user/deactivate **/user/deactivate/** **/user2fa/** **/content/action **/contextual/action **/diggmoderation/report **/diggmoderation/confirm/** **/diggcat/follow **/diggcat/members **/diggcat/followmember **/content/edit/** **/content/history/** **/content/versionview/** **/content/collectedinfo/** **/content/tipafriend/** **/content/search **/content/advancedsearch **/comment/** **/shop/** **/ezjscore/** **/notification/** **/mailpreferences/** **/apikey/** **/newsletter/** **/formmail/receive/** **/formmail/withdraw/** /api/**   # forms: login, register, collect information, comments, basket, AJAX, REST (the admin: in its own file)
 expect POST /news/2026/fit-and-healthy            405   # no form lives at a page's alias
 expect POST /ezjscore/call/ezstarrating::rate      answered
 expect POST /user/login/ with pass                 answered   # the sign-in form posts with the slash
@@ -124,6 +126,10 @@ expect POST /user/passkeys with pass               answered   # add or remove a 
 expect POST /user/sessions with pass               answered   # sign out other sessions
 expect POST /user2fa/verify with pass               answered   # the second sign-in step
 expect POST /user2fa/setup with pass               answered   # set up two-step sign-in
+expect POST /content/history/71 with pass          answered   # the history page: compare versions, copy and edit, remove versions
+expect POST /content/versionview/71/3/eng-GB with pass   answered   # a version's preview: edit or publish it from there
+expect POST /formmail/receive/12 with pass         answered   # an expformmail form is sent
+expect POST /formmail/withdraw/12 with pass        answered   # an expformmail submission is withdrawn
 
 # The setup wizard. With [SiteAccessSettings] CheckValidity=true every address
 # is the wizard (index.php hands each request to it), so its pages -- the
