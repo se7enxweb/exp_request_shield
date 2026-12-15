@@ -68,7 +68,7 @@ class CrawlPaceTest extends PHPUnit\Framework\TestCase
             {
                 $p = $r->getProperty( $name );
                 if ( PHP_VERSION_ID < 80100 )
-                    $p->setAccessible( true );     // needed before PHP 8.1, deprecated from 8.5
+                    if ( PHP_VERSION_ID < 80100 ) $p->setAccessible( true );     // needed before PHP 8.1, deprecated from 8.5
                 $p->setValue( null, $value );
             }
         }

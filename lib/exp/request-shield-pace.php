@@ -319,8 +319,12 @@ class expRequestShieldPace implements \CjwNetwork\RequestShield\Extension, \CjwN
             return is_string( $body ) && $status === 200 ? $body : null;
         }
         $ctx = stream_context_create( array( 'http' => array( 'timeout' => 15, 'ignore_errors' => true, 'header' => "User-Agent: exp_request_shield browsers update\r\n" ) ) );
+        // the response headers: http_get_last_response_headers() from PHP 8.4 (reading the predefined $http_response_header
+        // is deprecated from 8.5); before 8.4 the local variable, set here first so it is never read undefined
+        $http_response_header = array();
         $body = @file_get_contents( $url, false, $ctx );
-        $status = isset( $http_response_header[0] ) && preg_match( '#^HTTP/\S+\s+(\d{3})#', $http_response_header[0], $m ) ? (int) $m[1] : 0;
+        $headers = function_exists( 'http_get_last_response_headers' ) ? (array) http_get_last_response_headers() : $http_response_header;
+        $status = isset( $headers[0] ) && preg_match( '#^HTTP/\S+\s+(\d{3})#', $headers[0], $m ) ? (int) $m[1] : 0;
         return is_string( $body ) && $status === 200 ? $body : null;
     }
 }

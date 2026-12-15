@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.1.20
+
+- Updated: PHP 8.6 support. exp_request_shield works out of the box on PHP 7.4 to 8.6 (`composer.json` already
+  allowed it). The browser list update reads the response headers with `http_get_last_response_headers()` where PHP
+  has it (8.4 and later): reading the predefined `$http_response_header` is deprecated from PHP 8.5. Its unit tests,
+  the syntax check and the shipped rules' `test` pass on PHP 7.4 (syntax), 8.5 and 8.6 with every deprecation shown;
+  CI lints on PHP 8.6 too.
+
 ## 0.0.1.19
 
 - Updated: `EXP-POST` takes the forms of the version history page at `/content/history/` and

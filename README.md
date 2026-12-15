@@ -114,7 +114,7 @@ php extension/exp_request_shield/bin/request-shield test  settings/request-shiel
   kernel. Under Exponential Velocity, `index.php` must run the file named in
   `EXP_REQUEST_PREPEND_FILE` (the 6.0.15 line; see [doc/velocity.md](doc/velocity.md)).
   The signed own requests need the kernel from 2026-11-14 on.
-- PHP 7.4 to 8.5. On PHP 8.0 and newer the library's own files are loaded; on PHP
+- PHP 7.4 to 8.6; it works out of the box on PHP 8.6. On PHP 8.0 and newer the library's own files are loaded; on PHP
   7.4 the same files with their syntax downgraded (`lib/requestshield/php74/`).
   APCu is optional (counters in shared memory; files without it).
 

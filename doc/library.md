@@ -16,9 +16,9 @@ On PHP 7.4, `expRequestShield::libraryDir()` loads `lib/requestshield/php74/`
 instead: the same five files with their syntax downgraded to PHP 7.4 by Rector
 (`build/rector-php74.php`, the `DOWN_TO_PHP_74` set). Only the syntax and the PHP
 8.0 functions change. The proof that they decide alike: `check`, `test` (all
-examples) and `trace` give the same results on PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4
-and 8.5, and under a web server (PHP's built-in server) the same requests get the
-same answers on all seven.
+examples) and `trace` give the same results on PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4,
+8.5 and 8.6, and under a web server (PHP's built-in server) the same requests get the
+same answers on all eight.
 
 The files keep the library's own names, with the suffix `.php`: Exponential Velocity
 turns `exit()` into its exit signal only in included `*.php` files, so under another
