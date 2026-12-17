@@ -86,13 +86,45 @@ class CrawlPaceTest extends PHPUnit\Framework\TestCase
         copy( $src, $this->dir . '/exponential-crawl-pace.rules' );
         $file = $this->rules( "include exponential-crawl-pace.rules" );
         list( $code, $out ) = $this->cli( 'check ' . escapeshellarg( $file ) );
-        $this->assertMatchesRegularExpression( '/^ok: .*\bEXP 0\.0\.1\.18\b/m', $out );
+        $this->assertMatchesRegularExpression( '/^ok: .*\bEXP 0\.0\.1\.21\b/m', $out );
         $this->assertStringContainsString( 'browser-ceiling chrome decides nothing yet', $out );
         list( $code, $out ) = $this->cli( 'test ' . escapeshellarg( $file ) );
         $this->assertSame( 0, $code, $out );
         $this->assertMatchesRegularExpression( '/^\d+ examples: \d+ pass\.$/m', $out );
         $this->assertStringContainsString( '429 by EXP-SEO-AHREFS', $out );
         $this->assertStringContainsString( 'check by EXP-DEEP-PAGES', $out );
+        $this->assertStringContainsString( '404 by EXP-SWITCHLANG-CHAIN', $out );
+        $this->assertStringContainsString( '404 by EXP-SWITCHLANG-DEEP', $out );
+        $this->assertStringContainsString( 'check by EXP-SWITCHLANG', $out );
+    }
+
+    /**
+     * The shipped language-switch rules, through the Shield with one store: a switch of a switch and a path deeper
+     * than any site has are refused at once, a normal switch passes, and the budget of 20 an hour is per visitor, so
+     * one reader's switches never use up another's.
+     */
+    public function testLanguageSwitchesAreRefusedWhenChainedAndCountedPerVisitor()
+    {
+        copy( self::ext() . '/rules/exponential-crawl-pace.rules', $this->dir . '/exponential-crawl-pace.rules' );
+        $file = $this->rules( "include exponential-crawl-pace.rules" );
+        $s = \CjwNetwork\RequestShield\Settings::load( $file, $this->dir . '/var/compiled' );
+        $shield = new \CjwNetwork\RequestShield\Shield( $s, new \CjwNetwork\RequestShield\Store\MemoryStore() );
+        $now = (float) time();
+        $decide = function ( $uri, $ip ) use ( $shield, $s, $now ) {
+            $r = \CjwNetwork\RequestShield\Request::fromServer( array( 'REQUEST_METHOD' => 'GET', 'REQUEST_URI' => $uri, 'HTTP_HOST' => 'example.org',
+                'REMOTE_ADDR' => $ip, 'HTTP_USER_AGENT' => 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0',
+                'HTTP_ACCEPT' => 'text/html' ), $s->trustedProxies );
+            $d = $shield->decide( $r, $now );
+            return $d->passes() ? 'allow' : $d->status . ' ' . $shield->explain( $d, $r );
+        };
+        $this->assertSame( '404 EXP-SWITCHLANG-CHAIN', $decide( '/en/switchlanguage/to/de/switchlanguage/to/fr/main_page', '198.51.100.1' ) );
+        $this->assertSame( '404 EXP-SWITCHLANG-DEEP', $decide( '/en/switchlanguage/to/de/' . implode( '/', range( 1, 13 ) ), '198.51.100.1' ) );
+        $this->assertSame( 'allow', $decide( '/en/switchlanguage/to/de/' . implode( '/', range( 1, 12 ) ), '198.51.100.1' ) );
+        for ( $i = 2; $i <= 20; $i++ )
+            $this->assertSame( 'allow', $decide( '/en/switchlanguage/to/de/ez/main_page', '198.51.100.1' ), "switch $i" );
+        $this->assertSame( '429 EXP-SWITCHLANG', $decide( '/de/switchlanguage/to/fr/ez/startseite', '198.51.100.1' ) );
+        $this->assertSame( 'allow', $decide( '/en/switchlanguage/to/de/ez/main_page', '198.51.100.2' ), 'another visitor has a budget of their own' );
+        $this->assertSame( 'allow', $decide( '/en/ez/main_page', '198.51.100.1' ), 'pages do not count against the switches' );
     }
 
     public function testAnAgentLimitCountsEveryAddressTogetherUnlessPerClient()
