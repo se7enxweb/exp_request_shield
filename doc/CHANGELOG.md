@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Added: Language switches in `rules/exponential-crawl-pace.rules` (rule set `EXP` version 0.0.1.21). The
+  `switchlanguage/to/<siteaccess>/<page>` view redirects a page to its translation; a page's language menu links one
+  such switch per language, and a crawler that follows them walks every page in every pair of languages, each one a
+  full kernel start that ends in a redirect.
+  - `EXP-SWITCHLANG-CHAIN`: a switch of a switch (`switchlanguage` twice in the path) is never a link a site writes:
+    404 before the kernel starts.
+  - `EXP-SWITCHLANG-DEEP`: more than 12 path segments after the target siteaccess: 404 before the kernel starts.
+  - `EXP-SWITCHLANG`: every other switch, behind any siteaccess, counts against a budget of 20 an hour per visitor,
+    then the browser check (solved, the counter starts again; a verified crawler gets a pause). Pages do not count.
+  - New `expect` lines for each rule and a unit test through the shield (per-visitor budget). Sites with their own
+    copy of `exponential-crawl-pace.rules` copy the new file next to their main file.
+
 ## 0.0.1.20
 
 - Updated: PHP 8.6 support. exp_request_shield works out of the box on PHP 7.4 to 8.6 (`composer.json` already
