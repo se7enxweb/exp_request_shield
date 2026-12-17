@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.21
 
 - Added: Language switches in `rules/exponential-crawl-pace.rules` (rule set `EXP` version 0.0.1.21). The
   `switchlanguage/to/<siteaccess>/<page>` view redirects a page to its translation; a page's language menu links one
