@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.23
 
 - Updated: `EXP-POST` in `rules/exponential.rules` takes a POST at `**/oauth/authorize`. The OAuth consent page of
   Exponential 6.0.15 (app sign-in with PKCE: the Exponential App, public clients) posts its Authorize and Deny back to
