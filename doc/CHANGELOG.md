@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.1.22
+
+- Updated: `SCAN-CGI` lets the standard names below `/.well-known/` through. Up to 0.0.1.21 it refused every name
+  there except `acme-challenge`, `security.txt` and `change-password`, so RFC 8414 discovery at
+  `/.well-known/oauth-authorization-server`, which Exponential 6.0.15 serves from `rest.ini` `[WellKnownSettings]`,
+  answered 404 with `X-RS: ... rule=SCAN-CGI`, and OAuth clients and apps could not find the server. Now
+  `oauth-authorization-server`, `oauth-protected-resource`, `openid-configuration`, `apple-app-site-association` and
+  `assetlinks.json` pass as well, each as a whole path segment (`/.well-known/openid-configuration.php` stays
+  refused); `/cgi-bin/` and every other name below `/.well-known/` stay refused. Changed in both builds of the bundled
+  library (`lib/requestshield/` and `lib/requestshield/php74/`), with examples for each name in the built-in rules,
+  and a unit test. A site opens a further name with `unblock [SCAN-CGI] at /.well-known/<name>` in its main rule file
+  (doc/configuration.md, "Names below /.well-known/"). The compiled settings are rebuilt when a rule file changes:
+  after the update, touch the site's main rule file (or remove `var/request-shield/cache/settings-*.php`).
+
 ## 0.0.1.21
 
 - Added: Language switches in `rules/exponential-crawl-pace.rules` (rule set `EXP` version 0.0.1.21). The

@@ -124,6 +124,34 @@ Basic has no `runcronjobs.php`: run the lists' update (`request-shield feeds
 timer or cron job of its own. The extension's admin module and cronjob part need
 the 4.x-6.x kernel; the shield itself does not.
 
+## Names below /.well-known/
+
+The built-in rule `SCAN-CGI` refuses `/cgi-bin/` and every name below `/.well-known/` (RFC 8615) that scanners
+probe, except the standard names the kernel and common clients use:
+
+| Name | Used by |
+|---|---|
+| `acme-challenge/*` | certificate renewals (ACME, Let's Encrypt) |
+| `security.txt` | RFC 9116 |
+| `change-password` | password managers |
+| `oauth-authorization-server` | OAuth 2.0 server metadata (RFC 8414); Exponential 6.0.15 serves it from `rest.ini` `[WellKnownSettings]` `Map[]` |
+| `oauth-protected-resource` | OAuth 2.0 protected resource metadata (RFC 9728) |
+| `openid-configuration` | OpenID Connect Discovery |
+| `apple-app-site-association` | app links of iOS |
+| `assetlinks.json` | app links of Android |
+
+Each name counts only as a whole path segment: `/.well-known/oauth-authorization-server/issuer1` passes,
+`/.well-known/openid-configuration.php` does not.
+
+The shield decides before the kernel starts and reads no INI file, so a name a site adds to `rest.ini`
+`[WellKnownSettings]` `Map[]` beyond these is opened in the site's main rule file with one rule:
+
+```
+[SITE-WELL-KNOWN] unblock [SCAN-CGI] at /.well-known/nodeinfo /.well-known/webfinger   # names this site serves
+expect GET /.well-known/nodeinfo     answered
+expect GET /.well-known/x            404 by SCAN-CGI
+```
+
 ## Paths and constants
 
 Define these in `config.php` **before** the hook line, only when the default

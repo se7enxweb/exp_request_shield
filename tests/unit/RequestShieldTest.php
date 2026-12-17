@@ -400,4 +400,52 @@ class RequestShieldTest extends PHPUnit\Framework\TestCase
             $this->assertStringContainsString( '&& !Shield::isSpeculative($request)) {', $stats, "page views in build '$build'" );
         }
     }
+
+    /**
+     * SCAN-CGI refuses /cgi-bin/ and every name below /.well-known/ except the standard ones the kernel and common
+     * clients use: certificates (acme-challenge), security.txt, change-password, OAuth and OpenID discovery (RFC 8414
+     * oauth-authorization-server, which Exponential 6.0.15 serves from rest.ini [WellKnownSettings], RFC 9728
+     * oauth-protected-resource, openid-configuration) and the app links of iOS and Android. Both builds carry the same
+     * pattern in the PHP copy and in the built-in rules, and a site opens a further name with one rule of its own. Up to
+     * 0.0.1.21 /.well-known/oauth-authorization-server was refused with a 404.
+     */
+    public function testScanCgiLetsTheStandardWellKnownNamesThroughAndAnyOtherNameStaysRefused()
+    {
+        $pattern = '\\.well-known/(?!(?:acme-challenge|security\\.txt|change-password|oauth-authorization-server|oauth-protected-resource|openid-configuration|apple-app-site-association|assetlinks\\.json)(?:/|$))';
+        foreach ( array( '', '/php74' ) as $build )
+        {
+            $code = file_get_contents( self::ext() . '/lib/requestshield' . $build . '/request-shield.php' );
+            $this->assertSame( 2, substr_count( $code, $pattern ), "scannerPaths() and the built-in rules of build '$build'" );
+        }
+        $dir = sys_get_temp_dir() . '/rs-well-known-' . getmypid();
+        @mkdir( $dir, 0755, true );
+        file_put_contents( "$dir/request-shield.rules", "ids T\nversion 1\nset         mode enforce\n"
+            . "set         store-dir $dir/var/store\nset         log $dir/var/log\n"
+            . "[T-WELL-KNOWN] unblock [SCAN-CGI] at /.well-known/nodeinfo   # a name this site serves itself\n"
+            . "expect GET /.well-known/nodeinfo                          answered\n"
+            . "expect GET /.well-known/oauth-authorization-server        answered\n"
+            . "expect GET /.well-known/oauth-authorization-server/tenant answered\n"
+            . "expect GET /.well-known/oauth-protected-resource          answered\n"
+            . "expect GET /.well-known/openid-configuration              answered\n"
+            . "expect GET /.well-known/apple-app-site-association        answered\n"
+            . "expect GET /.well-known/assetlinks.json                   answered\n"
+            . "expect GET /.well-known/security.txt                      answered\n"
+            . "expect GET /.well-known/change-password                   answered\n"
+            . "expect GET /.well-known/acme-challenge/token              answered\n"
+            . "expect GET /.well-known/webfinger                         404 by SCAN-CGI\n"
+            . "expect GET /.well-known/openid-configuration.php          404 by SCAN-CGI\n"
+            . "expect GET /.well-known/oauth-authorization-servers       404 by SCAN-CGI\n"
+            . "expect GET /cgi-bin/test.cgi                              404 by SCAN-CGI\n"
+            . "expect GET /cgi-bin/status                                404 by SCAN-CGI\n" );
+        $php = escapeshellarg( PHP_BINARY );
+        $cli = escapeshellarg( self::ext() . '/bin/request-shield' );
+        exec( "$php $cli test " . escapeshellarg( "$dir/request-shield.rules" ) . ' 2>&1', $test, $code );
+        $all = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+        foreach ( $all as $f )
+            $f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
+        rmdir( $dir );
+        $this->assertSame( 0, $code, implode( "\n", $test ) );
+        $this->assertMatchesRegularExpression( '/^\d+ examples: \d+ pass\.$/', end( $test ) );
+        $this->assertNotEmpty( preg_grep( '#T-WELL-KNOWN\s+\S+ GET /\.well-known/nodeinfo\s+answered#u', $test ), implode( "\n", $test ) );
+    }
 }

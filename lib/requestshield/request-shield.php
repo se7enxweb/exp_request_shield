@@ -3436,7 +3436,7 @@ final class Config
             '#\.(bak|old|orig|save|swp|sql|sql\.gz|tar|tar\.gz|tgz|zip|7z|rar|log)$#',
             '#/(phpinfo|php_info|info|test)\.php$#',
             '#/(vendor/phpunit|phpmyadmin|pma|adminer)(/|\.php|$)#',
-            '#/(cgi-bin|\.well-known/(?!acme-challenge|security\.txt|change-password))#',
+            '#/(cgi-bin|\.well-known/(?!(?:acme-challenge|security\.txt|change-password|oauth-authorization-server|oauth-protected-resource|openid-configuration|apple-app-site-association|assetlinks\.json)(?:/|$)))#',
             '#/(composer\.(json|lock)|web\.config|docker-compose\.ya?ml|\.npmrc|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?)$#',
             '#/\.(?:env[._-][a-z0-9._-]+$|(?:htaccess|user\.ini|aws|azure|gcloud|ssh|docker|dockerenv|kube|netrc|pgpass|my\.cnf|s3cfg|boto|pypirc|vault-token|terraform|bash_history|gitconfig|git-credentials|envrc|cursor|claude)(?:/|$))#',
             '#/(?:c(?:redentials?|lient[-_]secrets?)\.(?:json|ya?ml|env|pem|key|txt|ini|conf|cfg|properties|toml|xml)|s(?:ecrets?\.(?:json|ya?ml|env|pem|key|txt|ini|conf|cfg|properties|toml|xml)|ervice[-_]?account[a-z0-9_-]*\.(?:json|ya?ml|env|pem|key|txt|ini|conf|cfg|properties|toml|xml)|erver\.key)|aws[-_]?(?:credentials|keys?)\.(?:json|ya?ml|env|pem|key|txt|ini|conf|cfg|properties|toml|xml)|priv(?:ate(?:[-_]?key\.(?:json|ya?ml|env|pem|key|txt|ini|conf|cfg|properties|toml|xml)|\.key)|key\.(?:json|ya?ml|env|pem|key|txt|ini|conf|cfg|properties|toml|xml)))$|\.(?:pem|p12|pfx|jks|keystore|ppk|kdbx|tfvars|tfstate(?:\.backup)?)$#',
@@ -3490,7 +3490,7 @@ final class Config
             $s[1] => ['SCAN-BACKUP', 'backups, dumps and archives: .bak, .old, .sql, .zip, .tar.gz, .log …'],
             $s[2] => ['SCAN-TEST', 'test and info scripts: phpinfo.php, info.php, test.php'],
             $s[3] => ['SCAN-DBTOOL', 'database and test tools: phpMyAdmin, Adminer, PHPUnit'],
-            $s[4] => ['SCAN-CGI', 'cgi-bin, and .well-known except certificates, security.txt and password change'],
+            $s[4] => ['SCAN-CGI', 'cgi-bin, and .well-known except the standard names: certificates, security.txt, password change, OAuth and OpenID discovery, app links'],
             $s[5] => ['SCAN-CONFIG', 'project and key files: composer.json, web.config, docker-compose.yml, .npmrc, id_rsa'],
             $s[6] => ['SCAN-SECRETS', 'copies of .env and stored keys: .env.production, .aws, .ssh, .docker, .kube, .git-credentials, .htaccess'],
             $s[7] => ['SCAN-KEYS', 'credential files and key stores: credentials.json, service-account.json, secrets.yml, private.key, .pem, .p12, .tfstate'],
@@ -14774,10 +14774,20 @@ expect GET /testimonials             answered   # a near miss
 expect GET /phpmyadmin/              404
 expect GET /adminer.php               404
 expect GET /pma-conference           answered   # a near miss: pma, then more
-[SCAN-CGI@1]    block regex /(cgi-bin|\.well-known/(?!acme-challenge|security\.txt|change-password))    # cgi-bin, and .well-known except certificates, security.txt and password change
+[SCAN-CGI@1]    block regex /(cgi-bin|\.well-known/(?!(?:acme-challenge|security\.txt|change-password|oauth-authorization-server|oauth-protected-resource|openid-configuration|apple-app-site-association|assetlinks\.json)(?:/|$)))    # cgi-bin, and .well-known except the standard names: certificates, security.txt, password change, OAuth and OpenID discovery, app links
 expect GET /cgi-bin/status           404
 expect GET /.well-known/acme-challenge/token  answered   # certificates keep working
 expect GET /.well-known/change-password       answered
+expect GET /.well-known/oauth-authorization-server            answered   # OAuth 2.0 server metadata (RFC 8414)
+expect GET /.well-known/oauth-authorization-server/issuer1    answered   # an issuer with a path (RFC 8414, section 3.1)
+expect GET /.well-known/oauth-protected-resource              answered   # RFC 9728
+expect GET /.well-known/openid-configuration                  answered   # OpenID Connect Discovery
+expect GET /.well-known/apple-app-site-association            answered   # app links of iOS
+expect GET /.well-known/assetlinks.json                       answered   # app links of Android
+expect GET /.well-known/security.txt                          answered
+expect GET /.well-known/traffic-advice                        404   # any other name stays refused
+expect GET /.well-known/openid-configuration.php              404   # a near miss: a standard name, then more
+expect GET /.well-known/oauth-authorization-servers           404
 [SCAN-CONFIG@1] block regex /(composer\.(json|lock)|web\.config|docker-compose\.ya?ml|\.npmrc|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?)$   # project and key files: composer.json, web.config, docker-compose.yml, .npmrc, id_rsa
 expect GET /composer.json            404
 expect GET /vendor/x/composer.lock   404
