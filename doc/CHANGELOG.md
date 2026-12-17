@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Updated: `EXP-POST` in `rules/exponential.rules` takes a POST at `**/oauth/authorize`. The OAuth consent page of
+  Exponential 6.0.15 (app sign-in with PKCE: the Exponential App, public clients) posts its Authorize and Deny back to
+  that address; the shield answered 405 ("method not allowed here", `rule=EXP-POST`), so a user who had signed in on
+  the site's login page could never return to the app. `EXP-ORIGIN` still refuses the POST from another website, and
+  an example checks the address.
+
 ## 0.0.1.22
 
 - Updated: `SCAN-CGI` lets the standard names below `/.well-known/` through. Up to 0.0.1.21 it refused every name
