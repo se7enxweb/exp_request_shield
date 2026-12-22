@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.0.1.25
 
+- Updated: the crawler address lists embedded in the bundled library (`lib/requestshield/request-shield.php` and its
+  PHP 7.4 build) as request-shield main has them: anthropic, google-googlebot, google-special-crawlers,
+  openai-chatgpt-user and perplexitybot. The bundle carried the lists of request-shield 0.4.0 (2026-11-09); nothing
+  else of the bundled library changed. A site that runs the cronjob part `requestshield` keeps its own, fresher copies
+  in its store.
 - Added: `bin/update-crawler-lists` and the workflow `.github/workflows/crawler-lists.yml`: every Monday (and on
   demand) the crawler address lists embedded in the bundled library are compared with request-shield's main and, when
   an operator published new ranges, proposed as a pull request; nothing else of the bundled library changes
