@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added: `bin/update-crawler-lists` and the workflow `.github/workflows/crawler-lists.yml`: every Monday (and on
+  demand) the crawler address lists embedded in the bundled library are compared with request-shield's main and, when
+  an operator published new ranges, proposed as a pull request; nothing else of the bundled library changes
+  (doc/library.md, "Crawler address lists").
+
 ## 0.0.1.24
 
 - Updated: the file store (counters without APCu, so under Velocity) no longer grows without bound. The sweep that
