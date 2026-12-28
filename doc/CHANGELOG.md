@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Updated: `EXP-POST` in `rules/exponential.rules` takes a POST at `**/directupload/presign`, the one address of the
+  kernel module `directupload`. With direct uploads to the bucket switched on (Exponential 6.0.15, `file.ini`
+  `PresignedUploads=enabled`) a form asks there where to put its file; the shield answered 405, so no form with a file
+  was sent. `EXP-ORIGIN` still refuses the POST from another website, the kernel asks for the policy
+  `directupload/presign`, and examples check the address. Sites with a copy of `EXP-POST` in a rule file of their own
+  add the address there.
+
 ## 0.0.1.25
 
 - Updated: the crawler address lists embedded in the bundled library (`lib/requestshield/request-shield.php` and its
