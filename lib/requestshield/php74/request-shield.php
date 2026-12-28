@@ -16445,8 +16445,8 @@ RS_SHIPPED,
         'google-googlebot' => <<<'RS_SHIPPED'
 {
     "source": "https://developers.google.com/static/search/apis/ipranges/googlebot.json",
-    "creationTime": "2026-12-18T15:55:35.000000",
-    "fetched": "2026-12-21",
+    "creationTime": "2026-12-25T15:55:45.000000",
+    "fetched": "2026-12-28",
     "prefixes": [
         "2001:4860:4801:10::/64",
         "2001:4860:4801:11::/64",
@@ -16772,8 +16772,8 @@ RS_SHIPPED,
         'google-special-crawlers' => <<<'RS_SHIPPED'
 {
     "source": "https://developers.google.com/static/search/apis/ipranges/special-crawlers.json",
-    "creationTime": "2026-12-18T15:55:35.000000",
-    "fetched": "2026-12-21",
+    "creationTime": "2026-12-25T15:55:45.000000",
+    "fetched": "2026-12-28",
     "prefixes": [
         "2001:4860:4801:2008::/64",
         "2001:4860:4801:200c::/64",
