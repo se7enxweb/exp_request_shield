@@ -181,3 +181,7 @@ version ([LICENSE](LICENSE)). The bundled request-shield library in
 under their own MIT License. See [LICENSE.md](LICENSE.md).
 
 **Official status:** Officially Supported for Exponential 6.
+
+## Copyright
+
+Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
